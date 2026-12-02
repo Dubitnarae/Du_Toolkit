@@ -26,6 +26,7 @@ def run() -> int:
     from pdf_toolkit.core.organize import organize_pages
     from pdf_toolkit.core.page_numbers import add_page_numbers
     from pdf_toolkit.core.protect import protect_pdf
+    from pdf_toolkit.core.redact import redact_pdf
     from pdf_toolkit.core.split import split_pdf
     from pdf_toolkit.core.stamp import add_stamp
     from pdf_toolkit.core.unlock import unlock_pdf
@@ -87,6 +88,7 @@ def run() -> int:
                 ("워터마크", lambda: page_text(add_watermark(src, watermark), 2).count("대외비") >= 2),
                 ("서명·도장", stamp_ok),
                 ("자르기", lambda: page_count(crop_pdf(src, {"top": 10, "bottom": 10, "left": 10, "right": 10})) == 3),
+                ("가리기", lambda: "한글" not in page_text(redact_pdf(src, {"terms": ["한글"], "boxes": [], "pages": ""})[0], 0)),
                 ("문서 정보", lambda: read_metadata(write_metadata(src, {"/Title": "점검"}))["/Title"] == "점검"),
                 ("병합", lambda: page_count(merge_pdfs([src, src])) == 6),
                 ("분할", lambda: len(list(split_pdf(src).glob("*.pdf"))) == 3),
