@@ -21,6 +21,7 @@ def run() -> int:
     from pdf_toolkit.core.images import images_to_pdf, pdf_to_images
     from pdf_toolkit.core.compress import NotSmallerError, compress_pdf
     from pdf_toolkit.core.merge import merge_pdfs
+    from pdf_toolkit.core.metadata import read_metadata, write_metadata
     from pdf_toolkit.core.organize import organize_pages
     from pdf_toolkit.core.protect import protect_pdf
     from pdf_toolkit.core.split import split_pdf
@@ -59,6 +60,7 @@ def run() -> int:
                 ("암호 설정", lambda: page_count(unlock_pdf(protect_pdf(src, "5678"), "5678")) == 3),
                 ("쪽 정리", lambda: page_count(organize_pages(src, [(2, 90), (0, 0)])) == 2),
                 ("압축", compress_ok),
+                ("문서 정보", lambda: read_metadata(write_metadata(src, {"/Title": "점검"}))["/Title"] == "점검"),
                 ("병합", lambda: page_count(merge_pdfs([src, src])) == 6),
                 ("분할", lambda: len(list(split_pdf(src).glob("*.pdf"))) == 3),
                 ("PDF→이미지", lambda: len(list(pdf_to_images(src).glob("*.png"))) == 3),
