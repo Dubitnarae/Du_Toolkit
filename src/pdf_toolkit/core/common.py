@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pikepdf
+import pymupdf
 
 # 진행률 콜백: (끝낸 단위 수, 전체 단위 수)
 Progress = Callable[[int, int], None]
@@ -82,6 +83,18 @@ def open_pdf(src: Path) -> pikepdf.Pdf:
         raise EncryptedInputError(f"암호가 걸린 파일입니다: {src.name} — 먼저 '암호 해제'를 하세요.") from None
     except pikepdf.PdfError:
         raise NotPdfError(f"PDF 형식이 아닙니다(DRM 문서일 수 있음): {src.name}") from None
+
+
+def open_doc(src: Path) -> pymupdf.Document:
+    """PyMuPDF로 PDF를 연다. 열기 암호가 걸렸거나 PDF가 아니면 사용자용 오류를 올린다."""
+    try:
+        doc = pymupdf.open(src, filetype="pdf")
+    except Exception:  # FileDataError, FzErrorFormat 등 (RuntimeError가 아닌 것도 있음)
+        raise NotPdfError(f"PDF 형식이 아닙니다(DRM 문서일 수 있음): {src.name}") from None
+    if doc.needs_pass:
+        doc.close()
+        raise EncryptedInputError(f"암호가 걸린 파일입니다: {src.name} — 먼저 '암호 해제'를 하세요.")
+    return doc
 
 
 _RANGE_PART = re.compile(r"^(\d+)?\s*(-)?\s*(\d+)?$")
