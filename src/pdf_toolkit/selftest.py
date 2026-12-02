@@ -27,6 +27,7 @@ def run() -> int:
     from pdf_toolkit.core.protect import protect_pdf
     from pdf_toolkit.core.split import split_pdf
     from pdf_toolkit.core.unlock import unlock_pdf
+    from pdf_toolkit.core.watermark import add_watermark
 
     lines = [f"PDF_Toolkit v{__version__} 점검"]
     log = Path(tempfile.gettempdir()) / "PDF_Toolkit_selftest.txt"
@@ -45,6 +46,10 @@ def run() -> int:
             with pikepdf.open(src) as p:
                 p.save(locked, encryption=pikepdf.Encryption(owner="o", user="1234", R=6))
 
+            watermark = {
+                "kind": "텍스트", "text": "대외비", "image": "", "size": 30, "color": "회색", "opacity": 30,
+                "angle": 45, "layout": "바둑판", "scale": 50,
+            }
             numbers = {"position": "아래 가운데", "format": "1 / 10", "start": 1, "size": 10, "margin": 10}
 
             def page_text(p: Path, i: int) -> str:
@@ -68,6 +73,7 @@ def run() -> int:
                 ("쪽 정리", lambda: page_count(organize_pages(src, [(2, 90), (0, 0)])) == 2),
                 ("압축", compress_ok),
                 ("쪽 번호", lambda: "2 / 3" in page_text(add_page_numbers(src, numbers), 1)),
+                ("워터마크", lambda: page_text(add_watermark(src, watermark), 2).count("대외비") >= 2),
                 ("문서 정보", lambda: read_metadata(write_metadata(src, {"/Title": "점검"}))["/Title"] == "점검"),
                 ("병합", lambda: page_count(merge_pdfs([src, src])) == 6),
                 ("분할", lambda: len(list(split_pdf(src).glob("*.pdf"))) == 3),

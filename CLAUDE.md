@@ -92,6 +92,7 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 ### PDF 라이브러리 메모
 - 암호 해제: 먼저 비밀번호 없이 열어 보고(권한 암호만 걸린 파일은 이것으로 열림, 권한 제한도 풀어 저장한다), 안 되면 `pikepdf.open(path, password=pw)` 후 `save()`하면 암호 없는 사본이 된다. 틀린 비밀번호는 `pikepdf.PasswordError`.
 - 한글 텍스트 삽입(워터마크, 쪽 번호): PDF 기본 폰트에는 한글이 없다. `fontname='korea'`(PyMuPDF 내장 CJK 폰트) 또는 맑은 고딕 TTF를 지정한다.
+  - `insert_text(fontname='korea')`는 내장되지 않은 참조 글꼴이라 영문 간격이 넓게 그려지고 `Font('korea').text_length()`로 잰 너비와 어긋난다. 너비를 재서 배치할 때는 `Font('korea')` 객체를 `TextWriter`로 넣고 `subset_fonts()`로 쓴 글자만 남긴다(워터마크 방식).
 - 가리기: `add_redact_annot()` 후 `apply_redactions()`로 밑의 글자까지 실제로 지운다. 검은 상자만 덮는 방식은 쓰지 않는다.
 - 압축: `Document.rewrite_images()`로 이미지 해상도·품질을 낮추고 정리 옵션으로 저장한다.
 
