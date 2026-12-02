@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt, QUrl
+from PySide6.QtCore import QSettings, Qt, QTimer, QUrl
 from PySide6.QtGui import QAction, QDesktopServices, QFont, QIcon
 from PySide6.QtWidgets import (
     QApplication,
@@ -88,6 +88,14 @@ class MainWindow(QMainWindow):
         self.title.setFont(tf)
 
         self.files = FileList()
+        # 목록 변화를 모아 한 번만 알린다(위·아래 이동 중 잠깐 빠진 상태는 넘긴다)
+        self._files_timer = QTimer(self)
+        self._files_timer.setSingleShot(True)
+        self._files_timer.setInterval(0)
+        self._files_timer.timeout.connect(self._notify_files)
+        model = self.files.list.model()
+        for sig in (model.rowsInserted, model.rowsRemoved, model.rowsMoved, model.modelReset):
+            sig.connect(self._files_timer.start)
         self.options_box = QGroupBox("옵션")
         self.options_layout = QVBoxLayout(self.options_box)
 
@@ -158,7 +166,12 @@ class MainWindow(QMainWindow):
             self.panel.deleteLater()
         self.panel = tool.make_panel()
         self.options_layout.addWidget(self.panel)
+        self._notify_files()
         self._set_running(False)
+
+    def _notify_files(self) -> None:
+        if self.panel is not None:
+            self.panel.set_files(self.files.paths())
 
     def select_tool(self, name: str) -> None:
         """이름으로 도구를 고른다."""

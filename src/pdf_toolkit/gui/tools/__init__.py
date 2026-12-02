@@ -18,6 +18,9 @@ class OptionsPanel(QWidget):
         """실행 함수에 넘길 옵션."""
         return {}
 
+    def set_files(self, files: list[Any]) -> None:
+        """파일 목록이 바뀌면 메인 창이 부른다. 목록 내용이 필요한 도구만 다시 쓴다."""
+
 
 @dataclass(frozen=True)
 class Tool:
