@@ -1,5 +1,22 @@
 # 개발 로그
 
+## 2026-12-02 — 3-B 문서 → PDF (시험판 v0.3.1, 릴리스 전)
+
+한 일
+- 계획 승인(②: 릴리스 전에 시험용 zip을 Office·한글이 있는 PC에서 먼저 확인), pywin32 추가 승인
+- core/office.py: office_to_pdf() — 확장자로 Word·Excel·PowerPoint·한글을 골라 DispatchEx로 띄워 PDF 저장, 닫기·종료는 try/finally. 설치 여부는 레지스트리(ProgID\CLSID)로만 확인. 매크로 끔, 암호 문서는 틀린 비밀번호를 넘겨 바로 실패하게(Word·Excel). '원본_PDF.pdf'
+- PowerPoint는 인스턴스가 하나라 사용자가 열어 둔 발표 자료가 있으면 끄지 않음
+- 한글: HKCU\Software\HNC\HwpAutomation\Modules 의 FilePathCheckerModule 확인, 없으면 등록 방법 안내
+- gui/tools/office_to_pdf.py: 프로그램별 사용 가능 표시, Excel 전체/활성 시트
+- 가짜 COM 객체 테스트 19개(오류가 나도 Close·Quit 불림) → 전체 162개 통과, exe --selftest 성공(pywin32 DLL 포함 확인)
+- 이 PC에는 Office·한글이 없어 실제 변환은 못 함
+
+남은 문제
+- 실제 PC 시험 대기: 형식별 변환, 변환 뒤 WINWORD·EXCEL·POWERPNT·Hwp.exe 안 남는지, 암호 문서, 열어 둔 창 그대로인지
+- 암호 걸린 pptx·hwp는 비밀번호 창이 뜰 수 있음, 한글 메시지 상자 자동 닫기는 안 넣음(멈추면 SetMessageBoxMode 검토)
+- 변환이 멈췄을 때 시간 제한·강제 종료는 없음
+- 시험 통과 후: CLAUDE.md·PLAN.md 3단계 완료 표시 → publish.ps1 로 v0.3.1 릴리스
+
 ## 2026-12-02 — v0.3 릴리스 (3-A 편집 기능)
 
 한 일
