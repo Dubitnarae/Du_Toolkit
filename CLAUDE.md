@@ -20,6 +20,7 @@ uv run pyinstaller packaging/pdf_toolkit.spec --noconfirm   # exe 빌드
 
 - 릴리스: `pyproject.toml` 버전 올리기 → CHANGELOG.md → 커밋 → build.ps1 → 릴리스 노트 → publish.ps1. 태그·제목은 `vX.Y`(0.1.0 → v0.1), 첨부는 `PDF_Toolkit_v<버전>.zip`과 `.zip.sha256`(자동 업데이트가 이 이름을 읽는다).
 - `PDF_Toolkit.exe --selftest`: 기능별로 임시 폴더에서 돌려 본다(결과 `%TEMP%\PDF_Toolkit_selftest.txt`, 종료 코드 0/1). 빌드에서 파일이 빠졌는지 잡는 용도.
+- 도구를 추가하면 `selftest.py`의 `EXPECTED_TOOLS`도 올린다. 도구는 실행 중에 폴더를 읽어 불러오므로 spec의 `collect_submodules("pdf_toolkit.gui.tools")`가 없으면 exe에서 빠진다(v0.1~v0.3 공개본이 그랬음).
 - spec의 `DROP` 목록으로 쓰지 않는 파일(pymupdf 레이아웃 모델, Qt Quick 등)을 뺀다. 새 기능이 그쪽을 쓰게 되면 목록에서 지운다.
 
 ## 기술 스택
