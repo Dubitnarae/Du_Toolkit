@@ -23,6 +23,7 @@ def run() -> int:
     from pdf_toolkit.core.merge import merge_pdfs
     from pdf_toolkit.core.metadata import read_metadata, write_metadata
     from pdf_toolkit.core.organize import organize_pages
+    from pdf_toolkit.core.page_numbers import add_page_numbers
     from pdf_toolkit.core.protect import protect_pdf
     from pdf_toolkit.core.split import split_pdf
     from pdf_toolkit.core.unlock import unlock_pdf
@@ -44,6 +45,12 @@ def run() -> int:
             with pikepdf.open(src) as p:
                 p.save(locked, encryption=pikepdf.Encryption(owner="o", user="1234", R=6))
 
+            numbers = {"position": "아래 가운데", "format": "1 / 10", "start": 1, "size": 10, "margin": 10}
+
+            def page_text(p: Path, i: int) -> str:
+                with pymupdf.open(p) as x:
+                    return x[i].get_text()
+
             def page_count(p: Path) -> int:
                 with pymupdf.open(p) as x:
                     return x.page_count
@@ -60,6 +67,7 @@ def run() -> int:
                 ("암호 설정", lambda: page_count(unlock_pdf(protect_pdf(src, "5678"), "5678")) == 3),
                 ("쪽 정리", lambda: page_count(organize_pages(src, [(2, 90), (0, 0)])) == 2),
                 ("압축", compress_ok),
+                ("쪽 번호", lambda: "2 / 3" in page_text(add_page_numbers(src, numbers), 1)),
                 ("문서 정보", lambda: read_metadata(write_metadata(src, {"/Title": "점검"}))["/Title"] == "점검"),
                 ("병합", lambda: page_count(merge_pdfs([src, src])) == 6),
                 ("분할", lambda: len(list(split_pdf(src).glob("*.pdf"))) == 3),
