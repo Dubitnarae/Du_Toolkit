@@ -85,7 +85,7 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - 큰 PDF는 한 쪽씩 처리한다(특히 이미지 렌더링).
 
 ### PDF 라이브러리 메모
-- 암호 해제: `pikepdf.open(path, password=pw)` 후 `save()`하면 암호 없는 사본이 된다. 틀린 비밀번호는 `pikepdf.PasswordError`.
+- 암호 해제: 먼저 비밀번호 없이 열어 보고(권한 암호만 걸린 파일은 이것으로 열림, 권한 제한도 풀어 저장한다), 안 되면 `pikepdf.open(path, password=pw)` 후 `save()`하면 암호 없는 사본이 된다. 틀린 비밀번호는 `pikepdf.PasswordError`.
 - 한글 텍스트 삽입(워터마크, 쪽 번호): PDF 기본 폰트에는 한글이 없다. `fontname='korea'`(PyMuPDF 내장 CJK 폰트) 또는 맑은 고딕 TTF를 지정한다.
 - 가리기: `add_redact_annot()` 후 `apply_redactions()`로 밑의 글자까지 실제로 지운다. 검은 상자만 덮는 방식은 쓰지 않는다.
 - 압축: `Document.rewrite_images()`로 이미지 해상도·품질을 낮추고 정리 옵션으로 저장한다.
