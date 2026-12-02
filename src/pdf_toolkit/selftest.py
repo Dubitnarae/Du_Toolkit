@@ -26,6 +26,7 @@ def run() -> int:
     from pdf_toolkit.core.page_numbers import add_page_numbers
     from pdf_toolkit.core.protect import protect_pdf
     from pdf_toolkit.core.split import split_pdf
+    from pdf_toolkit.core.stamp import add_stamp
     from pdf_toolkit.core.unlock import unlock_pdf
     from pdf_toolkit.core.watermark import add_watermark
 
@@ -60,6 +61,15 @@ def run() -> int:
                 with pymupdf.open(p) as x:
                     return x.page_count
 
+            def stamp_ok() -> bool:
+                seal = d / "도장.png"
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 20, 20), 1)
+                pix.set_alpha(bytes(400))
+                pix.set_pixel(10, 10, (220, 0, 0, 255))
+                pix.save(seal)
+                opts = {"image": str(seal), "position": "오른쪽 아래", "width": 30, "margin": 15, "which": "끝 쪽"}
+                return page_count(add_stamp(src, opts)) == 3
+
             def compress_ok() -> bool:
                 try:
                     compress_pdf(src, "강")  # 이미지 없는 문서는 줄지 않아 저장하지 않는 것도 정상
@@ -74,6 +84,7 @@ def run() -> int:
                 ("압축", compress_ok),
                 ("쪽 번호", lambda: "2 / 3" in page_text(add_page_numbers(src, numbers), 1)),
                 ("워터마크", lambda: page_text(add_watermark(src, watermark), 2).count("대외비") >= 2),
+                ("서명·도장", stamp_ok),
                 ("문서 정보", lambda: read_metadata(write_metadata(src, {"/Title": "점검"}))["/Title"] == "점검"),
                 ("병합", lambda: page_count(merge_pdfs([src, src])) == 6),
                 ("분할", lambda: len(list(split_pdf(src).glob("*.pdf"))) == 3),

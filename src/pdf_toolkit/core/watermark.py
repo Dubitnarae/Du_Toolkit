@@ -38,11 +38,11 @@ def make_stamp(opts: dict) -> pymupdf.Document:
         stamp.subset_fonts()
         return stamp
     if not opts["image"].strip():
-        raise ToolkitError("워터마크 이미지를 고르세요.")
+        raise ToolkitError("이미지를 고르세요.")
     try:
         pix = pymupdf.Pixmap(opts["image"])
     except Exception:
-        raise ToolkitError(f"워터마크 이미지를 읽을 수 없습니다: {Path(opts['image']).name}") from None
+        raise ToolkitError(f"이미지를 읽을 수 없습니다: {Path(opts['image']).name}") from None
     if pix.colorspace is None or pix.colorspace.n != 3:
         pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
     if not pix.alpha:
