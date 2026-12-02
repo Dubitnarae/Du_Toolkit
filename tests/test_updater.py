@@ -115,3 +115,22 @@ def test_selftest_passes():
     from pdf_toolkit.selftest import run
 
     assert run() == 0
+
+
+def test_window_update_installs_after_download(qtbot, tmp_path, monkeypatch):
+    """내려받기가 끝나면 진행 창을 닫아도 '취소'로 보지 않고 설치로 넘어간다(v0.1의 버그)."""
+    from pdf_toolkit.gui import main_window as mw
+
+    launched = []
+    monkeypatch.setattr(updater, "can_self_update", lambda: (True, ""))
+    monkeypatch.setattr(updater, "prepare", lambda rel, progress=None: tmp_path)
+    monkeypatch.setattr(updater, "install_dir", lambda: tmp_path / "설치")
+    monkeypatch.setattr(updater, "launch_apply", lambda new, target: launched.append((new, target)))
+    monkeypatch.setattr(mw.QMessageBox, "information", lambda *a, **k: None)
+    monkeypatch.setattr(mw.QApplication, "quit", lambda *a: None)
+    win = mw.MainWindow()
+    qtbot.addWidget(win)
+    rel = Release("9.9.9", "", "", "", "")
+    win.start_update(rel)
+    qtbot.waitUntil(lambda: bool(launched), timeout=5000)
+    assert launched == [(tmp_path, tmp_path / "설치")]
