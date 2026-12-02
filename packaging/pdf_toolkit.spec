@@ -4,7 +4,7 @@
 import tomllib
 from pathlib import Path
 
-from PyInstaller.utils.hooks import copy_metadata
+from PyInstaller.utils.hooks import collect_submodules, copy_metadata
 
 ROOT = Path(SPECPATH).parent
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
@@ -50,7 +50,7 @@ a = Analysis(
     pathex=[str(ROOT / "src")],
     binaries=[],
     datas=copy_metadata("pdf-toolkit") + [(ICON, "pdf_toolkit")],  # 메타데이터 없으면 버전이 0.0.0
-    hiddenimports=[],
+    hiddenimports=collect_submodules("pdf_toolkit.gui.tools"),  # 도구는 실행 중에 폴더를 읽어 불러서 PyInstaller가 못 찾는다
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

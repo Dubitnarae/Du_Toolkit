@@ -11,6 +11,8 @@ import tempfile
 import traceback
 from pathlib import Path
 
+EXPECTED_TOOLS = 15  # 도구를 늘리면 같이 올린다
+
 
 def run() -> int:
     """점검을 돌리고 종료 코드를 돌려준다."""
@@ -108,6 +110,16 @@ def run() -> int:
                 return len(found) == 4
 
             checks.append(("문서→PDF 준비", office_ok))
+
+            def tools_ok() -> bool:
+                # 도구 패널 파일이 exe에 빠지면 창에 '등록된 도구가 없습니다'가 뜬다(v0.1~v0.3.1 시험판)
+                from pdf_toolkit.gui.tools import all_tools
+
+                names = [t.name for t in all_tools()]
+                lines.append(f"      도구 {len(names)}개: " + ", ".join(names))
+                return len(names) == EXPECTED_TOOLS
+
+            checks.append(("도구 목록", tools_ok))
             for name, fn in checks:
                 ok = fn()
                 lines.append(f"{'성공' if ok else '실패'}  {name}")
