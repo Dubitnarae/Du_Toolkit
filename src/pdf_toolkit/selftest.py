@@ -20,6 +20,7 @@ def run() -> int:
     from pdf_toolkit import __version__
     from pdf_toolkit.core.images import images_to_pdf, pdf_to_images
     from pdf_toolkit.core.compress import NotSmallerError, compress_pdf
+    from pdf_toolkit.core.crop import crop_pdf
     from pdf_toolkit.core.merge import merge_pdfs
     from pdf_toolkit.core.metadata import read_metadata, write_metadata
     from pdf_toolkit.core.organize import organize_pages
@@ -85,6 +86,7 @@ def run() -> int:
                 ("쪽 번호", lambda: "2 / 3" in page_text(add_page_numbers(src, numbers), 1)),
                 ("워터마크", lambda: page_text(add_watermark(src, watermark), 2).count("대외비") >= 2),
                 ("서명·도장", stamp_ok),
+                ("자르기", lambda: page_count(crop_pdf(src, {"top": 10, "bottom": 10, "left": 10, "right": 10})) == 3),
                 ("문서 정보", lambda: read_metadata(write_metadata(src, {"/Title": "점검"}))["/Title"] == "점검"),
                 ("병합", lambda: page_count(merge_pdfs([src, src])) == 6),
                 ("분할", lambda: len(list(split_pdf(src).glob("*.pdf"))) == 3),
