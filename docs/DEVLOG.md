@@ -1,0 +1,19 @@
+# 개발 로그
+
+## 2026-12-02 — 0단계 준비, 1-A 프로젝트 골격
+
+한 일
+- 저장소 만들기: Dubitnarae/PDF_Toolkit 공개(AGPL-3.0), .gitignore에 samples/ 추가
+- 폴더는 PLAN.md의 C:\dev 대신 C:\Du_gram\Du_App\PDF_Toolkit (Synology 동기화 폴더, 동기화는 하루 한 번 작업 뒤)
+- uv 프로젝트(Python 3.12): pyside6, pikepdf, pymupdf / 개발용 pytest, pytest-qt, pyinstaller
+- core/common.py: ToolkitError 하위 예외(비밀번호 틀림, PDF 아님, 암호 걸린 입력, 파일 잠김, 취소), output_path()(_1, _2 붙이기), check_cancel()
+- gui/tools: Tool 선언 + all_tools()가 폴더의 모듈을 읽어 목록 생성 (메인 창 수정 없이 도구 추가)
+- gui/main_window.py: 왼쪽 도구 목록(분류 제목), 파일 목록, 옵션, 저장 위치(QSettings 기억), 실행/취소, 진행률, 결과 로그, 도움말 > 정보
+- gui/file_list.py: 드래그&드롭, 추가/제거/위·아래/모두 지우기, 확장자·중복 거르기
+- gui/worker.py: QThread, 파일별 성공/실패, 실패해도 계속, 취소
+- tests: fixture 5종(일반 3쪽, AES-256, RC4, 한글·공백 경로, 가짜 PDF), 테스트 8개 통과
+
+남은 문제
+- 자동 업데이트(GitHub 릴리스 확인만 허용)는 1-E 빌드 때 PSA 뷰어 방식으로 넣는다
+- exe 빌드 때 spec에 copy_metadata("pdf-toolkit")를 넣어야 버전이 표시된다(없으면 0.0.0)
+- .venv는 Synology Drive 동기화 제외 확인 필요

@@ -1,0 +1,28 @@
+[project]
+name = "pdf-toolkit"
+version = "0.1.0"
+description = "회사 문서를 PC 안에서만 처리하는 PDF 도구"
+authors = [
+    { name = "Dubitnarae", email = "107488940+Dubitnarae@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+license = "AGPL-3.0-or-later"
+dependencies = [
+    "pikepdf>=10.18.3",
+    "pymupdf>=2.2",
+    "pyside6>=6.12.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22.3",
+    "pytest>=9.2.0",
+    "pytest-qt>=4.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
