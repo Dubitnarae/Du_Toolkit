@@ -225,3 +225,6 @@ __marimo__/
 
 # 실제 업무 파일 (커밋 금지)
 samples/
+
+# 빌드 설정은 커밋한다
+!packaging/pdf_toolkit.spec

@@ -14,8 +14,13 @@ uv run python -m pdf_toolkit              # GUI 실행
 uv run pytest                             # 전체 테스트
 uv run pytest tests/test_unlock.py -q     # 특정 테스트
 uv run pyinstaller packaging/pdf_toolkit.spec --noconfirm   # exe 빌드
-.\scripts\build.ps1                       # 테스트 → 빌드 → zip
+.\scripts\build.ps1                       # 테스트 → 빌드 → exe 점검(--selftest) → zip·sha256 → 깨짐 검사
+.\scripts\publish.ps1                     # push → 태그 → GitHub 릴리스 → 내려받아 대조 (dist\RELEASE_NOTES_v<버전>.md 먼저)
 ```
+
+- 릴리스: `pyproject.toml` 버전 올리기 → CHANGELOG.md → 커밋 → build.ps1 → 릴리스 노트 → publish.ps1. 태그·제목은 `vX.Y`(0.1.0 → v0.1), 첨부는 `PDF_Toolkit_v<버전>.zip`과 `.zip.sha256`(자동 업데이트가 이 이름을 읽는다).
+- `PDF_Toolkit.exe --selftest`: 4가지 기능을 임시 폴더에서 돌려 본다(결과 `%TEMP%\PDF_Toolkit_selftest.txt`, 종료 코드 0/1). 빌드에서 파일이 빠졌는지 잡는 용도.
+- spec의 `DROP` 목록으로 쓰지 않는 파일(pymupdf 레이아웃 모델, Qt Quick 등)을 뺀다. 새 기능이 그쪽을 쓰게 되면 목록에서 지운다.
 
 ## 기술 스택
 
@@ -125,7 +130,7 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 
 ## 진행 상황
 
-- [ ] 1단계 → v0.1: 골격, 암호 해제, 병합·분할, PDF↔이미지, 첫 exe 빌드
+- [x] 1단계 → v0.1: 골격, 암호 해제, 병합·분할, PDF↔이미지, 첫 exe 빌드
 - [ ] 2단계 → v0.2: 쪽 정리(썸네일), 암호 설정, 압축
 - [ ] 3단계 → v0.3: 워터마크·쪽 번호·서명 이미지·자르기·가리기·문서 정보, Office·한글 → PDF
 - [ ] 4단계 → v1.0: 탐색기 보내기·우클릭 메뉴 연동, (선택) OCR, TXT·EPUB → PDF, GitHub Actions

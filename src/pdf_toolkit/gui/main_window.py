@@ -5,8 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtGui import QAction, QFont
+from PySide6.QtCore import QSettings, Qt, QUrl
+from PySide6.QtGui import QAction, QDesktopServices, QFont, QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPlainTextEdit,
+    QProgressDialog,
     QProgressBar,
     QPushButton,
     QRadioButton,
@@ -28,9 +29,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pdf_toolkit import APP_NAME, AUTHOR, GITHUB_REPO, __version__
+from pdf_toolkit import APP_NAME, AUTHOR, GITHUB_REPO, __version__, updater
 from pdf_toolkit.gui.file_list import FileList
 from pdf_toolkit.gui.tools import OptionsPanel, Tool, all_tools
+from pdf_toolkit.gui.update_worker import UpdateCheckWorker, UpdateDownloadWorker
 from pdf_toolkit.gui.worker import Worker
 
 LIBRARIES = (
@@ -57,6 +59,8 @@ class MainWindow(QMainWindow):
         self.panel: OptionsPanel | None = None
         self.worker: Worker | None = None
         self._results: list[tuple[str, bool, str]] = []
+        self._update_check: UpdateCheckWorker | None = None
+        self._update_dl: UpdateDownloadWorker | None = None
 
         # 왼쪽: 도구 목록 (분류 제목 + 도구)
         self.tool_list = QListWidget()
@@ -134,7 +138,11 @@ class MainWindow(QMainWindow):
 
         about = QAction("정보", self)
         about.triggered.connect(self.show_about)
-        self.menuBar().addMenu("도움말").addAction(about)
+        check_update = QAction("업데이트 확인", self)
+        check_update.triggered.connect(lambda: self.check_updates(silent=False))
+        help_menu = self.menuBar().addMenu("도움말")
+        help_menu.addAction(check_update)
+        help_menu.addAction(about)
 
         self._set_running(False)
 
@@ -237,10 +245,92 @@ class MainWindow(QMainWindow):
         """도움말 > 정보 창을 띄운다."""
         QMessageBox.about(self, f"{APP_NAME} 정보", self.about_text())
 
+    # ---- 업데이트 ----
+    def check_updates(self, silent: bool) -> None:
+        """새 버전 확인. silent: 시작할 때 자동 확인 — 실패하거나 최신이면 아무것도 띄우지 않는다."""
+        if self._update_check is not None and self._update_check.isRunning():
+            return
+        w = UpdateCheckWorker(self)
+        w.found.connect(lambda rel: self._on_update_found(rel, silent))
+        w.failed.connect(lambda msg: None if silent else QMessageBox.warning(self, "업데이트", msg))
+        self._update_check = w
+        w.start()
+
+    def _on_update_found(self, rel, silent: bool) -> None:
+        if rel is None:
+            if not silent:
+                QMessageBox.information(self, "업데이트", f"지금 쓰는 v{__version__}이 최신 버전입니다.")
+            return
+        if silent and settings().value("update/skip_version") == rel.version:
+            return
+        box = QMessageBox(self)
+        box.setWindowTitle("업데이트")
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setText(f"새 버전 <b>v{rel.version}</b>이 있습니다(지금 v{__version__}).<br>지금 업데이트할까요?")
+        box.setInformativeText("업데이트하면 프로그램을 닫고 새 버전으로 바꾼 뒤 다시 엽니다. 설정은 그대로입니다.")
+        if rel.notes:
+            box.setDetailedText(rel.notes)
+        b_now = box.addButton("지금 업데이트", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("나중에", QMessageBox.ButtonRole.RejectRole)
+        b_skip = box.addButton("이 버전 건너뛰기", QMessageBox.ButtonRole.DestructiveRole) if silent else None
+        box.exec()
+        if box.clickedButton() is b_now:
+            self.start_update(rel)
+        elif b_skip is not None and box.clickedButton() is b_skip:
+            settings().setValue("update/skip_version", rel.version)
+
+    def start_update(self, rel) -> None:
+        """새 버전을 내려받아 설치하고 프로그램을 다시 연다."""
+        ok, why = updater.can_self_update()
+        if not ok:
+            if QMessageBox.question(self, "업데이트", why + "\n\n릴리스 페이지를 열까요?") == QMessageBox.StandardButton.Yes:
+                QDesktopServices.openUrl(QUrl(rel.page_url or f"https://github.com/{GITHUB_REPO}/releases"))
+            return
+        if self.worker is not None:
+            QMessageBox.information(self, "업데이트", "작업이 끝난 뒤 다시 업데이트해 주세요.")
+            return
+        dlg = QProgressDialog(f"v{rel.version} 내려받는 중…", "취소", 0, 0, self)
+        dlg.setWindowTitle("업데이트")
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        dlg.setMinimumDuration(0)
+        w = UpdateDownloadWorker(rel, self)
+        self._update_dl = w
+        cancelled: list[bool] = []
+
+        def on_progress(done_kb: int, total_kb: int) -> None:
+            if total_kb and not cancelled:
+                dlg.setMaximum(total_kb)
+                dlg.setValue(min(done_kb, total_kb))
+                dlg.setLabelText(f"v{rel.version} 내려받는 중… {done_kb / 1024:.0f} / {total_kb / 1024:.0f} MB")
+
+        def on_ready(app_dir: str) -> None:
+            dlg.close()
+            if cancelled:
+                return
+            QMessageBox.information(self, "업데이트",
+                                    f"v{rel.version}을 설치합니다. 프로그램이 잠시 닫혔다가 새 버전으로 다시 열립니다.")
+            updater.launch_apply(Path(app_dir), updater.install_dir())
+            self.close()
+            QApplication.quit()
+
+        def on_failed(msg: str) -> None:
+            dlg.close()
+            if not cancelled:
+                QMessageBox.warning(self, "업데이트", msg)
+
+        w.progress.connect(on_progress)
+        w.ready.connect(on_ready)
+        w.failed.connect(on_failed)
+        dlg.canceled.connect(lambda: cancelled.append(True))
+        w.start()
+
     def closeEvent(self, e) -> None:
         if self.worker is not None:
             self.worker.cancel()
             self.worker.wait()
+        for w in (self._update_check, self._update_dl):
+            if w is not None:
+                w.wait(3000)  # 업데이트 확인은 8초 안에 끝난다
         super().closeEvent(e)
 
 
@@ -250,6 +340,11 @@ def main() -> int:
     font = QFont(app.font())
     font.setFamilies(["Pretendard", "Noto Sans KR", "Malgun Gothic"])
     app.setFont(font)
+    icon = Path(__file__).resolve().parents[1] / "icon.ico"
+    if icon.is_file():
+        app.setWindowIcon(QIcon(str(icon)))
+    updater.cleanup()  # 지난 업데이트의 임시·백업 폴더
     win = MainWindow()
     win.show()
+    win.check_updates(silent=True)
     return app.exec()

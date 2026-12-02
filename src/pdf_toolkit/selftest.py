@@ -1,0 +1,65 @@
+"""배포판 점검: `PDF_Toolkit.exe --selftest` — 임시 폴더에서 4가지 기능을 실제로 돌려 본다.
+
+빌드에서 DLL·데이터가 빠졌는지 찾는 용도(창 없는 exe라 결과는 종료 코드와 기록 파일로 알린다).
+기록: %TEMP%\\PDF_Toolkit_selftest.txt, 성공 0 / 실패 1.
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+
+
+def run() -> int:
+    """점검을 돌리고 종료 코드를 돌려준다."""
+    import pikepdf
+    import pymupdf
+
+    from pdf_toolkit import __version__
+    from pdf_toolkit.core.images import images_to_pdf, pdf_to_images
+    from pdf_toolkit.core.merge import merge_pdfs
+    from pdf_toolkit.core.split import split_pdf
+    from pdf_toolkit.core.unlock import unlock_pdf
+
+    lines = [f"PDF_Toolkit v{__version__} 점검"]
+    log = Path(tempfile.gettempdir()) / "PDF_Toolkit_selftest.txt"
+    code = 0
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "점검 폴더"
+            d.mkdir()
+            src = d / "견적서 샘플.pdf"
+            doc = pymupdf.open()
+            for i in range(3):
+                doc.new_page().insert_text((72, 72), f"한글 {i + 1}쪽", fontname="korea", fontsize=20)
+            doc.save(src)
+            doc.close()
+            locked = d / "암호.pdf"
+            with pikepdf.open(src) as p:
+                p.save(locked, encryption=pikepdf.Encryption(owner="o", user="1234", R=6))
+
+            def page_count(p: Path) -> int:
+                with pymupdf.open(p) as x:
+                    return x.page_count
+
+            checks = [
+                ("암호 해제", lambda: page_count(unlock_pdf(locked, "1234")) == 3),
+                ("병합", lambda: page_count(merge_pdfs([src, src])) == 6),
+                ("분할", lambda: len(list(split_pdf(src).glob("*.pdf"))) == 3),
+                ("PDF→이미지", lambda: len(list(pdf_to_images(src).glob("*.png"))) == 3),
+                ("이미지→PDF", lambda: page_count(images_to_pdf(sorted(next(d.glob("*_이미지")).glob("*.png")))) == 3),
+            ]
+            for name, fn in checks:
+                ok = fn()
+                lines.append(f"{'성공' if ok else '실패'}  {name}")
+                code |= 0 if ok else 1
+    except Exception:
+        lines.append("오류\n" + traceback.format_exc())
+        code = 1
+    lines.append("결과: " + ("모두 성공" if code == 0 else "실패 있음"))
+    log.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if sys.stdout is not None:  # 창 없는 exe에서는 None
+        print("\n".join(lines))
+    return code

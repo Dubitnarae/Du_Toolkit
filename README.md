@@ -7,6 +7,12 @@
 - 개발자: KIM YEONGDO
 - 라이선스: [GNU AGPL-3.0](LICENSE) (PyMuPDF가 AGPL)
 
+## 내려받기·업데이트
+
+[Releases](https://github.com/Dubitnarae/PDF_Toolkit/releases)에서 `PDF_Toolkit_v<버전>.zip`을 받아 쓰기 가능한 폴더(예: 문서)에 풀고 `PDF_Toolkit.exe`를 실행합니다.
+시작할 때 새 버전이 있는지 GitHub에서 확인하고, 있으면 업데이트할지 묻습니다(도움말 > 업데이트 확인). 이 확인 말고는 네트워크를 쓰지 않으며 PDF 내용이나 파일 정보는 보내지 않습니다.
+처음 실행할 때 Windows SmartScreen 경고가 뜰 수 있습니다(코드 서명 전).
+
 ## 개발
 
 ```powershell

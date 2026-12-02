@@ -1,5 +1,27 @@
 # 개발 로그
 
+## 2026-12-02 — 1-E 첫 빌드, v0.1 릴리스
+
+한 일
+- updater.py: 자동 업데이트(XRD 도우미 것을 옮겨 GitHub 출처만 남김). 시작할 때 조용히 확인, 도움말 > 업데이트 확인. zip SHA256이 맞을 때만 설치, 프로그램 파일만 교체하고 실패하면 되돌림
+- __main__.py: `--apply-update`(업데이트 설치), `--selftest`(4가지 기능 점검) 모드
+- packaging/pdf_toolkit.spec: onedir, 콘솔 없음, 아이콘(make_icon.py로 그림), 파일 속성 버전·개발자, copy_metadata로 버전 표시
+- 쓰지 않는 파일 빼기(pymupdf 레이아웃 모델·개발용 파일, numpy, Qt Quick/Qml/Pdf, 소프트웨어 OpenGL): 271MB → 148MB, zip 130MB → 63MB
+- scripts/build.ps1(테스트 → 빌드 → exe 점검 → zip·sha256 → 깨짐 검사), publish.ps1, verify_release.ps1(다른 앱과 같은 파일)
+- .gitignore의 `*.spec`에 이 spec만 예외, CHANGELOG.md, README에 내려받기·업데이트 안내
+- 테스트 11개 추가(업데이트 9개, 메뉴, 점검 모드) → 전체 78개 통과
+
+exe 점검 순서 (빌드할 때마다)
+1. `.\scripts\build.ps1` — 안에서 `PDF_Toolkit.exe --selftest`가 돌고 결과 5줄이 모두 '성공'이어야 함
+2. zip을 다른 폴더(한글·공백 든 경로)에 풀고 `PDF_Toolkit.exe --selftest` 종료 코드 0 확인
+3. 그냥 실행 → 창 제목이 `PDF_Toolkit v<버전>`(0.0.0이면 copy_metadata 빠짐), 파일 속성 > 자세히에 버전·KIM YEONGDO
+4. 창을 닫으면 프로세스가 남지 않는지
+
+남은 문제
+- samples/ 실제 업무 파일 점검은 사용자 결정으로 건너뜀(테스트 PDF와 --selftest로만 확인). 실제로 쓰다가 문제가 나오면 고친다
+- 자동 업데이트의 실제 교체는 v0.2가 나와야 v0.1 → v0.2로 확인 가능
+- 코드 서명 전이라 처음 실행 때 SmartScreen 경고가 뜰 수 있음
+
 ## 2026-12-02 — 1-D PDF↔이미지
 
 한 일
