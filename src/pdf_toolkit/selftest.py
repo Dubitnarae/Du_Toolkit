@@ -95,6 +95,19 @@ def run() -> int:
                 ("PDF→이미지", lambda: len(list(pdf_to_images(src).glob("*.png"))) == 3),
                 ("이미지→PDF", lambda: page_count(images_to_pdf(sorted(next(d.glob("*_이미지")).glob("*.png")))) == 3),
             ]
+            def office_ok() -> bool:
+                # 실제 변환은 프로그램이 있어야 해서, exe에 pywin32 DLL이 들어갔는지만 본다
+                import pythoncom
+                import win32com.client  # noqa: F401
+                from pdf_toolkit.core.office import available_programs
+
+                pythoncom.CoInitialize()
+                pythoncom.CoUninitialize()
+                found = available_programs()
+                lines.append("      이 PC: " + ", ".join(f"{k} {'있음' if v else '없음'}" for k, v in found.items()))
+                return len(found) == 4
+
+            checks.append(("문서→PDF 준비", office_ok))
             for name, fn in checks:
                 ok = fn()
                 lines.append(f"{'성공' if ok else '실패'}  {name}")

@@ -39,6 +39,7 @@ LIBRARIES = (
     ("PySide6 (Qt 6)", "LGPL-3.0"),
     ("pikepdf (qpdf)", "MPL-2.0"),
     ("PyMuPDF", "AGPL-3.0"),
+    ("pywin32", "PSF-2.0"),
 )
 
 
