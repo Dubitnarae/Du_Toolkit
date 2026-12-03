@@ -1,5 +1,16 @@
 # 개발 로그
 
+## 2026-12-03 — TXT·EPUB → PDF → v1.2
+
+한 일
+- 계획 승인. core/ebook.py: TXT는 utf-8-sig → cp949 순으로 읽어 UTF-8로 넘김(메모장 ANSI 한글이 MuPDF에서 깨지던 문제), EPUB는 그대로, Document.layout(A4, 글자 크기) → convert_to_pdf. 한글은 MuPDF 안의 Droid Sans Fallback
+- gui/tools/ebook_to_pdf.py(변환 분류, 글자 크기 기억), selftest TXT→PDF(도구 17개), 테스트 5개
+- 4단계 선택 항목까지 모두 끝
+
+남은 문제
+- DRM 걸린 전자책은 열 수 없음(안내만)
+- TXT는 고정폭 글꼴(Nimbus Mono)·한글 대체 글꼴로 나와 모양은 단순함
+
 ## 2026-12-03 — OCR → v1.1
 
 한 일

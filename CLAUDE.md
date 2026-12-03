@@ -139,4 +139,4 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - [x] 4단계 → v1.0: 탐색기 보내기·우클릭 메뉴 연동 (창 없는 cli.py는 빼기로 함, 2026-12-03)
 - [x] (선택) GitHub Actions: .github/workflows/build.yml — push·PR마다 windows-latest에서 build.ps1, zip은 Artifacts(14일). 릴리스 공개는 그대로 publish.ps1
 - [x] (선택) OCR → v1.1 (2026-12-03)
-- [ ] (선택) TXT·EPUB → PDF
+- [x] (선택) TXT·EPUB → PDF → v1.2 (2026-12-03)
