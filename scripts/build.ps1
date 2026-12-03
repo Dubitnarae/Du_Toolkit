@@ -22,8 +22,13 @@ Copy-Item CHANGELOG.md dist\PDF_Toolkit\CHANGELOG.md -Force
 Copy-Item LICENSE dist\PDF_Toolkit\LICENSE.txt -Force
 
 $zip = "dist\PDF_Toolkit_v$version.zip"
-if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path dist\PDF_Toolkit -DestinationPath $zip
+# 방금 만든 exe를 백신·Synology 동기화가 잠깐 잡고 있으면 실패하므로 몇 번 다시 시도한다(2026-12-03 v1.1.0 빌드)
+for ($try = 1; $try -le 6; $try++) {
+    if (Test-Path $zip) { Remove-Item $zip -Force }
+    try { Compress-Archive -Path dist\PDF_Toolkit -DestinationPath $zip -ErrorAction Stop; break }
+    catch { Write-Host "zip 실패($try/6), 10초 뒤 다시: $($_.Exception.Message)"; Start-Sleep 10 }
+}
+if (-not (Test-Path $zip)) { throw "zip 만들기 실패 — 파일을 잡고 있는 프로그램 확인" }
 & .\scripts\verify_release.ps1 -Zip $zip -Base dist   # 깨지면 여기서 멈춤
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "$hash  PDF_Toolkit_v$version.zip" | Out-File "$zip.sha256" -Encoding ascii
