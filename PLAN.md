@@ -388,6 +388,6 @@ GitHub Actions 워크플로를 만들어줘. v로 시작하는 태그를 push하
 
 **마무리**
 
-- [ ] GitHub 프로필 README 프로젝트 목록에 PDF_Toolkit 추가, Python·PySide6·Qt·PyMuPDF·pikepdf·PyInstaller·uv·pytest·GitHub Actions 배지 추가
+- [x] GitHub 프로필 README 프로젝트 목록에 PDF_Toolkit 추가 (2026-12-03, GitHub Actions 배지는 Actions를 만들 때), Python·PySide6·Qt·PyMuPDF·pikepdf·PyInstaller·uv·pytest·GitHub Actions 배지 추가
 
 확인한 사항: pikepdf 10.16(MPL-2.0)과 PyMuPDF 2.2(AGPL-3.0)를 설치해 AES-256·RC4 암호 해제, 틀린 비밀번호 오류, 한글 파일명 저장, `fontname='korea'` 한글 삽입, 이미지→PDF, PDF가 아닌 파일의 오류 처리를 직접 실행해 확인했다. Office·한글 COM 변환은 Windows에서만 돌아가므로 3단계에서 실제 PC로 확인해야 한다.
