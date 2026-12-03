@@ -1,5 +1,17 @@
 # 개발 로그
 
+## 2026-12-03 — OCR → v1.1
+
+한 일
+- 계획 승인: Tesseract 설치 안내 대신 PyMuPDF 안의 Tesseract + tessdata_fast kor·eng(5.7MB, Apache-2.0)를 src/pdf_toolkit/tessdata 에 포함. fast·기본·best 데이터를 비교했는데 인식 차이가 거의 없어 fast
+- core/ocr.py: 글자 없는 쪽만 get_textpage_ocr(300dpi) → 낱말을 TextWriter(render_mode=3, 'korea' 글꼴, 낱말 폭에 맞춘 크기)로 덮음. OCR 좌표는 회전 전 기준이라 rotation_matrix로 바꿔 씀(90° 회전 쪽 위치 확인), subset_fonts
+- gui/tools/ocr.py(변환 분류), selftest에 OCR 점검(도구 16개), spec datas에 tessdata
+- Actions Node 20 경고 해결(checkout@v7·upload-artifact@v7·setup-uv@v10.4.2)
+
+남은 문제
+- 실제 스캔 업무 문서로 인식 품질 확인 대기(숫자 뒤 '원'을 '8'로 읽는 등 오차 있음)
+- 인식은 쪽마다 1~3초 — 100쪽이면 수 분
+
 ## 2026-12-03 — GitHub Actions 자동 빌드, 프로필 README
 
 한 일

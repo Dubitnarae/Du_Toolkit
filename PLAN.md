@@ -383,7 +383,8 @@ GitHub Actions 워크플로를 만들어줘. v로 시작하는 태그를 push하
 **4단계 → v1.0**
 
 - [x] 탐색기 보내기·우클릭 메뉴 연동 (창 없는 cli.py 대신 도구가 골라진 창을 여는 방식, 2026-12-03 결정)
-- [ ] (선택) OCR, TXT·EPUB → PDF
+- [x] (선택) OCR (2026-12-03, Tesseract 설치 대신 언어 데이터를 포함)
+- [ ] (선택) TXT·EPUB → PDF
 - [x] (선택) GitHub Actions 자동 빌드 (2026-12-03, 빌드·점검만, 릴리스는 publish.ps1)
 
 **마무리**

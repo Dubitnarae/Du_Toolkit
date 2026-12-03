@@ -138,4 +138,5 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - [x] 3단계 → v0.3·v0.3.1: 워터마크·쪽 번호·서명 이미지·자르기·가리기·문서 정보, Office·한글 → PDF
 - [x] 4단계 → v1.0: 탐색기 보내기·우클릭 메뉴 연동 (창 없는 cli.py는 빼기로 함, 2026-12-03)
 - [x] (선택) GitHub Actions: .github/workflows/build.yml — push·PR마다 windows-latest에서 build.ps1, zip은 Artifacts(14일). 릴리스 공개는 그대로 publish.ps1
-- [ ] (선택) OCR, TXT·EPUB → PDF
+- [x] (선택) OCR → v1.1 (2026-12-03)
+- [ ] (선택) TXT·EPUB → PDF
