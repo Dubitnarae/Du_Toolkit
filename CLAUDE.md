@@ -31,6 +31,7 @@ uv run pyinstaller packaging/pdf_toolkit.spec --noconfirm   # exe 빌드
 - 렌더링·편집(이미지 변환, 압축, 워터마크, 쪽 번호, 가리기): PyMuPDF
   - `import pymupdf`로 쓴다. 옛 이름 `import fitz`는 쓰지 않는다.
 - Office·한글 → PDF(3단계): pywin32 COM 자동화
+- OCR: PyMuPDF 안의 Tesseract + `src/pdf_toolkit/tessdata`(tessdata_fast kor·eng, Apache-2.0, 커밋 87416418에서 받음). Tesseract 설치는 필요 없다
 - 테스트: pytest, pytest-qt / 빌드: PyInstaller(onedir)
 - 라이선스: 저장소 전체 AGPL-3.0(PyMuPDF가 AGPL). 새 의존성은 추가 전에 라이선스를 확인하고 나에게 먼저 물어본다.
 

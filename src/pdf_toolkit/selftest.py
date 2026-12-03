@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 15  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 16  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -110,6 +110,21 @@ def run() -> int:
                 return len(found) == 4
 
             checks.append(("문서→PDF 준비", office_ok))
+
+            def ocr_ok() -> bool:
+                # 언어 데이터(tessdata)가 exe에 빠지면 여기서 실패한다
+                from pdf_toolkit.core.ocr import ocr_pdf
+
+                scan = d / "스캔.pdf"
+                with pymupdf.open() as s, pymupdf.open(src) as x:
+                    pix = x[0].get_pixmap(dpi=150)
+                    page = s.new_page(width=x[0].rect.width, height=x[0].rect.height)
+                    page.insert_image(page.rect, pixmap=pix)
+                    s.save(scan)
+                out, pages = ocr_pdf(scan)
+                return pages == 1 and page_text(out, 0).strip() != ""
+
+            checks.append(("OCR", ocr_ok))
 
             def tools_ok() -> bool:
                 # 도구 패널 파일이 exe에 빠지면 창에 '등록된 도구가 없습니다'가 뜬다(v0.1~v0.3.1 시험판)

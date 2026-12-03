@@ -41,6 +41,7 @@ LIBRARIES = (
     ("pikepdf (qpdf)", "MPL-2.0"),
     ("PyMuPDF", "AGPL-3.0"),
     ("pywin32", "PSF-2.0"),
+    ("Tesseract 언어 데이터 (tessdata_fast kor·eng)", "Apache-2.0"),
 )
 
 

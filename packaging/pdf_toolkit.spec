@@ -49,7 +49,7 @@ a = Analysis(
     [str(ROOT / "src" / "pdf_toolkit" / "__main__.py")],
     pathex=[str(ROOT / "src")],
     binaries=[],
-    datas=copy_metadata("pdf-toolkit") + [(ICON, "pdf_toolkit")],  # 메타데이터 없으면 버전이 0.0.0
+    datas=copy_metadata("pdf-toolkit") + [(ICON, "pdf_toolkit"), (str(ROOT / "src" / "pdf_toolkit" / "tessdata"), "pdf_toolkit/tessdata")],  # 메타데이터 없으면 버전이 0.0.0
     hiddenimports=collect_submodules("pdf_toolkit.gui.tools"),  # 도구는 실행 중에 폴더를 읽어 불러서 PyInstaller가 못 찾는다
     hookspath=[],
     hooksconfig={},
