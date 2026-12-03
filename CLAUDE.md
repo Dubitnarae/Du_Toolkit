@@ -39,7 +39,7 @@ uv run pyinstaller packaging/pdf_toolkit.spec --noconfirm   # exe 빌드
 ```
 src/pdf_toolkit/
   __main__.py        # GUI 실행 진입점
-  cli.py             # 창 없이 실행하는 모드 (4단계)
+  shell.py           # 탐색기 보내기·우클릭 메뉴(HKCU)
   core/              # PDF 처리 함수. PySide6 import 금지
     common.py        # 출력 파일명, 쪽 범위 해석, 공통 예외
     unlock.py, merge.py, split.py, images.py, ...
@@ -135,4 +135,5 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - [x] 1단계 → v0.1: 골격, 암호 해제, 병합·분할, PDF↔이미지, 첫 exe 빌드
 - [x] 2단계 → v0.2: 쪽 정리(썸네일), 암호 설정, 압축
 - [x] 3단계 → v0.3·v0.3.1: 워터마크·쪽 번호·서명 이미지·자르기·가리기·문서 정보, Office·한글 → PDF
-- [ ] 4단계 → v1.0: 탐색기 보내기·우클릭 메뉴 연동, (선택) OCR, TXT·EPUB → PDF, GitHub Actions
+- [x] 4단계 → v1.0: 탐색기 보내기·우클릭 메뉴 연동 (창 없는 cli.py는 빼기로 함, 2026-12-03)
+- [ ] (선택) OCR, TXT·EPUB → PDF, GitHub Actions
