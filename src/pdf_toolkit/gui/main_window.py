@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pdf_toolkit import APP_NAME, AUTHOR, GITHUB_REPO, __version__, updater
+from pdf_toolkit import APP_NAME, AUTHOR, GITHUB_REPO, __version__, shell, updater
 from pdf_toolkit.gui import single_instance
 from pdf_toolkit.gui.file_list import FileList
 from pdf_toolkit.gui.tools import OptionsPanel, Tool, all_tools
@@ -150,6 +150,15 @@ class MainWindow(QMainWindow):
         about.triggered.connect(self.show_about)
         check_update = QAction("업데이트 확인", self)
         check_update.triggered.connect(lambda: self.check_updates(silent=False))
+        self.sendto_act = QAction("보내기 메뉴에 추가", self, checkable=True)
+        self.sendto_act.setChecked(shell.sendto_link().exists())
+        self.sendto_act.toggled.connect(self._toggle_sendto)
+        self.context_act = QAction("우클릭 메뉴 등록", self, checkable=True)
+        self.context_act.setChecked(shell.context_menu_registered())
+        self.context_act.toggled.connect(self._toggle_context_menu)
+        settings_menu = self.menuBar().addMenu("설정")
+        settings_menu.addAction(self.sendto_act)
+        settings_menu.addAction(self.context_act)
         help_menu = self.menuBar().addMenu("도움말")
         help_menu.addAction(check_update)
         help_menu.addAction(about)
@@ -196,6 +205,39 @@ class MainWindow(QMainWindow):
             self.log.appendPlainText(f"받은 파일 {len(args)}개 중 {len(args) - added}개는 이 도구에 맞지 않거나 이미 있어 뺐습니다.")
         self.raise_()
         self.activateWindow()
+
+    # ---- 탐색기 연동 ----
+    def tools_by_ext(self) -> dict[str, list[str]]:
+        """확장자마다 그 파일을 받는 도구 이름(우클릭 메뉴용)."""
+        by_ext: dict[str, list[str]] = {}
+        for t in self.tools:
+            for e in t.extensions:
+                by_ext.setdefault(e, []).append(t.name)
+        return by_ext
+
+    def _toggle_sendto(self, on: bool) -> None:
+        self._shell_change(self.sendto_act, on, lambda: shell.add_sendto() if on else shell.remove_sendto(),
+                           "보내기 메뉴에 넣었습니다. 파일 우클릭 → 보내기 → PDF_Toolkit" if on else "보내기 메뉴에서 뺐습니다.")
+
+    def _toggle_context_menu(self, on: bool) -> None:
+        by_ext = self.tools_by_ext()
+        self._shell_change(
+            self.context_act, on,
+            lambda: shell.register_context_menu(by_ext) if on else shell.unregister_context_menu(list(by_ext)),
+            "우클릭 메뉴를 등록했습니다. 파일 우클릭 → PDF_Toolkit ▸ 도구 (Windows 11은 '더 많은 옵션 표시' 안)"
+            if on else "우클릭 메뉴를 지웠습니다.",
+        )
+
+    def _shell_change(self, act: QAction, on: bool, do, done_msg: str) -> None:
+        try:
+            do()
+        except Exception as e:  # 레지스트리·바로가기 실패는 체크 표시만 되돌리고 알린다
+            act.blockSignals(True)
+            act.setChecked(not on)
+            act.blockSignals(False)
+            QMessageBox.warning(self, APP_NAME, f"바꾸지 못했습니다: {e}")
+            return
+        self.log.appendPlainText(done_msg)
 
     # ---- 저장 위치 ----
     def _browse_dir(self) -> None:
@@ -382,6 +424,14 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     updater.cleanup()  # 지난 업데이트의 임시·백업 폴더
     win = MainWindow()
+    if getattr(sys, "frozen", False):  # 폴더를 옮겼거나 업데이트로 도구가 늘었을 때 경로·목록을 새로 맞춘다
+        try:
+            if shell.context_menu_registered():
+                shell.register_context_menu(win.tools_by_ext())
+            if shell.sendto_link().exists():
+                shell.add_sendto()
+        except Exception:
+            pass
     receiver = single_instance.Receiver(win.open_args) if lock else None  # noqa: F841 (창이 닫힐 때까지 쥐고 있음)
     win.open_args(args)
     win.show()
