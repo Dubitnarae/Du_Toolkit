@@ -8,7 +8,7 @@
 - README에 build 배지
 
 남은 문제
-- Actions가 Node 20 폐지 경고(checkout@v4 등) — 지금은 동작, 새 주 버전이 나오면 올리기
+- (해결) Node 20 폐지 경고 → checkout@v7·upload-artifact@v7·setup-uv@v10.4.2(모두 node24)
 - 릴리스는 Actions가 아니라 publish.ps1(내려받아 대조까지 하므로)
 
 ## 2026-12-03 — 4단계 탐색기 연동 → v1.0
