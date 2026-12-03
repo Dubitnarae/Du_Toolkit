@@ -1,5 +1,16 @@
 # 개발 로그
 
+## 2026-12-03 — GitHub Actions 자동 빌드, 프로필 README
+
+한 일
+- 프로필 README(Dubitnarae/Dubitnarae)에 PDF_Toolkit 행, Qt·PyMuPDF·pikepdf·uv·GitHub Actions 배지
+- .github/workflows/build.yml: main push·PR·수동 실행 때 windows-latest에서 uv sync --locked → scriptsuild.ps1(테스트·exe·selftest·zip 검사), zip·sha256을 Artifacts로. 첫 실행 성공(2분 21초, 테스트 168개, 도구 15개)
+- README에 build 배지
+
+남은 문제
+- Actions가 Node 20 폐지 경고(checkout@v4 등) — 지금은 동작, 새 주 버전이 나오면 올리기
+- 릴리스는 Actions가 아니라 publish.ps1(내려받아 대조까지 하므로)
+
 ## 2026-12-03 — 4단계 탐색기 연동 → v1.0
 
 한 일
