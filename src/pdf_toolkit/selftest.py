@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 16  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 17  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -125,6 +125,15 @@ def run() -> int:
                 return pages == 1 and page_text(out, 0).strip() != ""
 
             checks.append(("OCR", ocr_ok))
+
+            def ebook_ok() -> bool:
+                from pdf_toolkit.core.ebook import ebook_to_pdf
+
+                txt = d / "메모.txt"
+                txt.write_text("한글 메모\n둘째 줄\n", encoding="cp949")
+                return "한글 메모" in page_text(ebook_to_pdf(txt), 0)
+
+            checks.append(("TXT→PDF", ebook_ok))
 
             def tools_ok() -> bool:
                 # 도구 패널 파일이 exe에 빠지면 창에 '등록된 도구가 없습니다'가 뜬다(v0.1~v0.3.1 시험판)
