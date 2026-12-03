@@ -182,6 +182,20 @@ class MainWindow(QMainWindow):
                 self.tool_list.setCurrentRow(i)
                 return
 
+    def open_args(self, args: list[str]) -> None:
+        """실행 인자(탐색기 보내기·우클릭 메뉴)를 받는다: [--tool 도구이름] 파일…"""
+        args = list(args)
+        if len(args) >= 2 and args[0] == "--tool":
+            self.select_tool(args[1])
+            args = args[2:]
+        if not args:
+            return
+        added = self.files.add_paths(args)
+        if added < len(args):
+            self.log.appendPlainText(f"받은 파일 {len(args)}개 중 {len(args) - added}개는 이 도구에 맞지 않거나 이미 있어 뺐습니다.")
+        self.raise_()
+        self.activateWindow()
+
     # ---- 저장 위치 ----
     def _browse_dir(self) -> None:
         d = QFileDialog.getExistingDirectory(self, "저장 폴더 고르기", self.dir_edit.text())
@@ -363,6 +377,7 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     updater.cleanup()  # 지난 업데이트의 임시·백업 폴더
     win = MainWindow()
+    win.open_args(sys.argv[1:])
     win.show()
     win.check_updates(silent=True)
     return app.exec()

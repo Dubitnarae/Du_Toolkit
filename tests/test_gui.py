@@ -54,3 +54,14 @@ def test_worker_continues_after_failure(qtbot, plain_pdf, tmp_path):
     assert [(n, ok) for n, ok, _ in win._results] == [("bad.pdf", False), ("plain.pdf", True)]
     assert (tmp_path / "plain_복사.pdf").exists()
     assert win.progress.value() == win.progress.maximum()
+
+
+def test_open_args_selects_tool_and_adds_files(qtbot, plain_pdf, tmp_path):
+    win = MainWindow(tools=[COPY_TOOL])
+    qtbot.addWidget(win)
+    txt = tmp_path / "memo.txt"
+    txt.write_text("x")
+    win.open_args(["--tool", "복사", str(plain_pdf), str(txt)])
+    assert win.tool is COPY_TOOL
+    assert win.files.paths() == [plain_pdf]
+    assert "1개는" in win.log.toPlainText()
