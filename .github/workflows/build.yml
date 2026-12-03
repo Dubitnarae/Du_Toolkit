@@ -1,0 +1,28 @@
+# main에 push하거나 PR을 열면 Windows에서 테스트 → exe 빌드 → --selftest → zip 깨짐 검사.
+# 결과 zip은 Actions 실행 화면의 Artifacts에서 받는다. 릴리스 공개는 지금처럼 scripts\publish.ps1로 손으로 한다.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: 테스트 → 빌드 → 점검 → zip
+        shell: powershell
+        run: .\scripts\build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PDF_Toolkit-zip
+          path: |
+            dist/PDF_Toolkit_v*.zip
+            dist/PDF_Toolkit_v*.zip.sha256
+          retention-days: 14
