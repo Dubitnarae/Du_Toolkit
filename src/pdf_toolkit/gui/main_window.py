@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from pdf_toolkit import APP_NAME, AUTHOR, GITHUB_REPO, __version__, updater
+from pdf_toolkit.gui import single_instance
 from pdf_toolkit.gui.file_list import FileList
 from pdf_toolkit.gui.tools import OptionsPanel, Tool, all_tools
 from pdf_toolkit.gui.update_worker import UpdateCheckWorker, UpdateDownloadWorker
@@ -369,6 +370,10 @@ class MainWindow(QMainWindow):
 def main() -> int:
     """GUI를 실행한다."""
     app = QApplication(sys.argv)
+    args = sys.argv[1:]
+    lock = single_instance.claim()
+    if lock is None and args and single_instance.send(args):
+        return 0  # 떠 있는 창에 넘김
     font = QFont(app.font())
     font.setFamilies(["Pretendard", "Noto Sans KR", "Malgun Gothic"])
     app.setFont(font)
@@ -377,7 +382,8 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     updater.cleanup()  # 지난 업데이트의 임시·백업 폴더
     win = MainWindow()
-    win.open_args(sys.argv[1:])
+    receiver = single_instance.Receiver(win.open_args) if lock else None  # noqa: F841 (창이 닫힐 때까지 쥐고 있음)
+    win.open_args(args)
     win.show()
     win.check_updates(silent=True)
     return app.exec()
