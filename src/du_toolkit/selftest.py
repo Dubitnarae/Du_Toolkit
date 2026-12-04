@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 22  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 24  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -163,6 +163,12 @@ def run() -> int:
 
             checks.append(("회전·뒤집기", lambda: image_ok(lambda: rotate_image(photo, "180°"))))
             checks.append(("이미지 자르기", lambda: image_ok(lambda: crop_image(photo, {"mode": "ratio", "ratio": "1:1"}))))
+            from du_toolkit.core.image_watermark import meme_image, watermark_image
+
+            mark = {"kind": "텍스트", "text": "대외비", "image": "", "color": "회색", "size": 30, "opacity": 40,
+                    "angle": 0, "position": "바둑판"}
+            checks.append(("이미지 워터마크", lambda: image_ok(lambda: watermark_image(photo, mark))))
+            checks.append(("밈 만들기", lambda: image_ok(lambda: meme_image(photo, {"top": "위", "bottom": "아래", "size": 12}))))
 
             def tools_ok() -> bool:
                 # 도구 패널 파일이 exe에 빠지면 창에 '등록된 도구가 없습니다'가 뜬다(v0.1~v0.3.1 시험판)
