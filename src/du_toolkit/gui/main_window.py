@@ -42,6 +42,8 @@ LIBRARIES = (
     ("pikepdf (qpdf)", "MPL-2.0"),
     ("PyMuPDF", "AGPL-3.0"),
     ("pywin32", "PSF-2.0"),
+    ("Pillow", "MIT-CMU"),
+    ("pillow-heif (libheif·libde265 LGPL-3.0, x265 GPL-2.0+)", "BSD-3-Clause"),
     ("Tesseract 언어 데이터 (tessdata_fast kor·eng)", "Apache-2.0"),
 )
 
@@ -366,7 +368,7 @@ class MainWindow(QMainWindow):
         url = f"https://github.com/{GITHUB_REPO}"
         return (
             f"<h3>{APP_NAME} v{__version__}</h3>"
-            f"<p>회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 PDF 도구</p>"
+            f"<p>회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 PDF·이미지 도구</p>"
             f"<p>개발자: {AUTHOR}</p>"
             f"<p>이 프로그램은 GNU AGPL-3.0 라이선스로 배포됩니다.<br>"
             f"소스 코드: <a href='{url}'>{url}</a></p>"

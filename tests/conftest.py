@@ -61,3 +61,48 @@ def fake_pdf(tmp_path: Path) -> Path:
     path = tmp_path / "drm.pdf"
     path.write_bytes(b"DRMONE\x00\x01" + bytes(range(256)) * 4)
     return path
+
+
+# ---- 이미지 탭 ----
+def _noise_image(w: int = 800, h: int = 600):
+    """잡음이 섞인 사진 같은 RGB 이미지(압축 효과가 나도록)."""
+    import os
+
+    from PIL import Image
+
+    base = Image.linear_gradient("L").resize((w, h)).convert("RGB")
+    noise = Image.frombytes("RGB", (w, h), os.urandom(w * h * 3))
+    return Image.blend(base, noise, 0.3)
+
+
+@pytest.fixture
+def photo_jpg(tmp_path):
+    """800×600 JPG(품질 100), EXIF 방향 6(오른쪽으로 90° 돌려 볼 사진)과 촬영 기기 정보."""
+    im = _noise_image()
+    exif = im.getexif()
+    exif[0x0112] = 6
+    exif[0x010F] = "TestCam"
+    path = tmp_path / "현장 사진.jpg"
+    im.save(path, "JPEG", quality=100, exif=exif.tobytes())
+    return path
+
+
+@pytest.fixture
+def photo_png(tmp_path):
+    """반투명 부분이 있는 400×300 PNG."""
+    im = _noise_image(400, 300).convert("RGBA")
+    im.putalpha(200)
+    path = tmp_path / "로고.png"
+    im.save(path, "PNG")
+    return path
+
+
+@pytest.fixture
+def photo_heic(tmp_path):
+    """300×200 HEIC."""
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
+    path = tmp_path / "아이폰.heic"
+    _noise_image(300, 200).save(path, "HEIF")
+    return path
