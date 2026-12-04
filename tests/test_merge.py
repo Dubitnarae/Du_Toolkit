@@ -4,8 +4,8 @@ import pikepdf
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, NotPdfError, ToolkitError
-from pdf_toolkit.core.merge import merge_pdfs
+from du_toolkit.core.common import EncryptedInputError, NotPdfError, ToolkitError
+from du_toolkit.core.merge import merge_pdfs
 
 from .conftest import make_pdf
 

@@ -3,7 +3,7 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.ocr import NothingToOcrError, ocr_pdf
+from du_toolkit.core.ocr import NothingToOcrError, ocr_pdf
 
 
 def _scan(path, rotation=0):

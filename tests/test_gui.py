@@ -2,10 +2,10 @@
 
 import shutil
 
-from pdf_toolkit import __version__
-from pdf_toolkit.core.common import ToolkitError, output_path
-from pdf_toolkit.gui.main_window import MainWindow
-from pdf_toolkit.gui.tools import Tool
+from du_toolkit import __version__
+from du_toolkit.core.common import ToolkitError, output_path
+from du_toolkit.gui.main_window import MainWindow
+from du_toolkit.gui.tools import Tool
 
 
 def _copy(path, out_dir, options, progress, cancel):

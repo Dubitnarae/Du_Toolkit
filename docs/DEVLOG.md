@@ -1,5 +1,16 @@
 # 개발 로그
 
+## 2026-12-04 — 이름 바꾸기 PDF_Toolkit → Du_Toolkit (v1.3 다리, v2.0)
+
+한 일
+- 사용자 결정: iLoveIMG 같은 이미지 도구를 넣으며 이름을 Du_Toolkit 으로, PDF·이미지는 탭으로 나눔. 순서는 이름 먼저, AI 기능은 나중에
+- v1.3(옛 이름): 업데이트가 `PDF_Toolkit_v*`·`Du_Toolkit_v*` zip을 모두 알아보고 높은 버전을 고름, zip 안 앱 폴더도 둘 다
+- v2.0: 패키지 du_toolkit, exe·zip·설정·저장소 이름 바꿈. 옛 설치 폴더 이름이 PDF_Toolkit 이면 옆 Du_Toolkit 폴더에 깔고 옛 프로그램 파일은 백업으로(사용자 파일은 둠), 옛 설정·우클릭·보내기 메뉴를 새 이름으로 옮김, %LOCALAPPDATA%\PDF_Toolkit 임시 폴더 정리
+- v1.0~1.2 는 새 이름 zip을 못 알아봐서 v2.0 릴리스에 다리 zip(v1.3)을 같이 검
+
+남은 문제
+- 다리 zip은 v1.x 설치본이 다 넘어오면 dist 에서 지움(publish.ps1 shortcut)
+
 ## 2026-12-03 — TXT·EPUB → PDF → v1.2
 
 한 일

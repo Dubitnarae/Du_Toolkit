@@ -3,8 +3,8 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, NotPdfError, PageRangeError
-from pdf_toolkit.core.split import split_pdf
+from du_toolkit.core.common import EncryptedInputError, NotPdfError, PageRangeError
+from du_toolkit.core.split import split_pdf
 
 from .conftest import make_pdf
 
@@ -55,7 +55,7 @@ def test_split_errors(plain_pdf, aes_pdf, fake_pdf):
 
 
 def test_window_merge_and_split(qtbot, plain_pdf, korean_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

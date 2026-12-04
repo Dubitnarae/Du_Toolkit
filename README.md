@@ -1,17 +1,18 @@
-# PDF_Toolkit
+# Du_Toolkit
 
-[![build](https://github.com/Dubitnarae/PDF_Toolkit/actions/workflows/build.yml/badge.svg)](https://github.com/Dubitnarae/PDF_Toolkit/actions/workflows/build.yml)
+[![build](https://github.com/Dubitnarae/Du_Toolkit/actions/workflows/build.yml/badge.svg)](https://github.com/Dubitnarae/Du_Toolkit/actions/workflows/build.yml)
 
 회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 Windows용 PDF 도구입니다.
 암호 해제·설정, 병합, 분할, 쪽 정리, 압축, PDF↔이미지 변환, Word·Excel·PowerPoint·한글 → PDF(해당 프로그램이 설치된 PC), TXT·EPUB → PDF, 스캔 PDF 글자 인식(OCR), 쪽 번호·워터마크·서명·자르기·가리기·문서 정보 편집을 하고, 기능을 하나씩 늘려 갑니다.
 
 - 모든 처리는 PC 안에서만 합니다. 원본 파일은 덮어쓰지 않습니다.
 - 개발자: KIM YEONGDO
+- v1.x 때 이름은 PDF_Toolkit 이었습니다(v2.0부터 Du_Toolkit). v1.x 는 자동 업데이트로 넘어오며, 설치 폴더·설정·탐색기 메뉴도 새 이름으로 옮겨집니다. 이미지 도구는 다음 버전부터 들어갑니다.
 - 라이선스: [GNU AGPL-3.0](LICENSE) (PyMuPDF가 AGPL)
 
 ## 내려받기·업데이트
 
-[Releases](https://github.com/Dubitnarae/PDF_Toolkit/releases)에서 `PDF_Toolkit_v<버전>.zip`을 받아 쓰기 가능한 폴더(예: 문서)에 풀고 `PDF_Toolkit.exe`를 실행합니다.
+[Releases](https://github.com/Dubitnarae/Du_Toolkit/releases)에서 `Du_Toolkit_v<버전>.zip`을 받아 쓰기 가능한 폴더(예: 문서)에 풀고 `Du_Toolkit.exe`를 실행합니다.
 시작할 때 새 버전이 있는지 GitHub에서 확인하고, 있으면 업데이트할지 묻습니다(도움말 > 업데이트 확인). 이 확인 말고는 네트워크를 쓰지 않으며 PDF 내용이나 파일 정보는 보내지 않습니다.
 처음 실행할 때 Windows SmartScreen 경고가 뜰 수 있습니다(코드 서명 전).
 
@@ -19,7 +20,7 @@
 
 ```powershell
 uv sync
-uv run python -m pdf_toolkit   # 실행
+uv run python -m du_toolkit   # 실행
 uv run pytest                  # 테스트
 ```
 

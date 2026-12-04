@@ -3,9 +3,9 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, ToolkitError
-from pdf_toolkit.core.crop import crop_pdf
-from pdf_toolkit.core.page_numbers import MM
+from du_toolkit.core.common import EncryptedInputError, ToolkitError
+from du_toolkit.core.crop import crop_pdf
+from du_toolkit.core.page_numbers import MM
 
 ZERO = {"top": 0, "bottom": 0, "left": 0, "right": 0, "pages": ""}
 
@@ -74,7 +74,7 @@ def test_errors(plain_pdf, aes_pdf):
 
 
 def test_window_preview(qtbot, plain_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

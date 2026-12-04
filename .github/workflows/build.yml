@@ -21,8 +21,8 @@ jobs:
         run: .\scripts\build.ps1
       - uses: actions/upload-artifact@v7
         with:
-          name: PDF_Toolkit-zip
+          name: Du_Toolkit-zip
           path: |
-            dist/PDF_Toolkit_v*.zip
-            dist/PDF_Toolkit_v*.zip.sha256
+            dist/Du_Toolkit_v*.zip
+            dist/Du_Toolkit_v*.zip.sha256
           retention-days: 14

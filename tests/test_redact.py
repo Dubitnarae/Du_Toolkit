@@ -3,8 +3,8 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, ToolkitError
-from pdf_toolkit.core.redact import redact_pdf
+from du_toolkit.core.common import EncryptedInputError, ToolkitError
+from du_toolkit.core.redact import redact_pdf
 
 NONE = {"terms": [], "boxes": [], "pages": ""}
 
@@ -103,7 +103,7 @@ def test_window_drag_box(qtbot, tmp_path):
     """미리보기에서 끌어 그린 상자(가짜 마우스 이벤트)로 지운다. 검색어는 설정에 저장하지 않는다."""
     from PySide6.QtCore import QPoint, Qt
 
-    from pdf_toolkit.gui.main_window import MainWindow, settings
+    from du_toolkit.gui.main_window import MainWindow, settings
 
     src = _doc(tmp_path / "끌기.pdf")
     win = MainWindow()

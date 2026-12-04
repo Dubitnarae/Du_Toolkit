@@ -3,9 +3,9 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, ToolkitError
-from pdf_toolkit.core.page_numbers import MM
-from pdf_toolkit.core.stamp import add_stamp, stamp_pages
+from du_toolkit.core.common import EncryptedInputError, ToolkitError
+from du_toolkit.core.page_numbers import MM
+from du_toolkit.core.stamp import add_stamp, stamp_pages
 
 from .conftest import make_pdf
 
@@ -99,7 +99,7 @@ def test_errors(plain_pdf, aes_pdf, seal_png):
 
 
 def test_window(qtbot, plain_pdf, seal_png):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

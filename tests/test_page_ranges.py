@@ -2,7 +2,7 @@
 
 import pytest
 
-from pdf_toolkit.core.common import PageRangeError, parse_page_ranges
+from du_toolkit.core.common import PageRangeError, parse_page_ranges
 
 
 @pytest.mark.parametrize(

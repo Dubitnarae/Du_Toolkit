@@ -2,9 +2,9 @@
 
 import winreg
 
-from pdf_toolkit import shell
+from du_toolkit import shell
 
-ROOT = r"Software\PDF_Toolkit_test"
+ROOT = r"Software\Du_Toolkit_test"
 
 
 def _value(path, name=""):
@@ -17,8 +17,8 @@ def test_context_menu_register_and_remove():
     try:
         shell.register_context_menu(by_ext, ROOT)
         assert shell.context_menu_registered(".pdf", ROOT)
-        base = rf"{ROOT}\SystemFileAssociations\.pdf\shell\PDF_Toolkit"
-        assert _value(base, "MUIVerb") == "PDF_Toolkit"
+        base = rf"{ROOT}\SystemFileAssociations\.pdf\shell\Du_Toolkit"
+        assert _value(base, "MUIVerb") == "Du_Toolkit"
         assert _value(rf"{base}\shell\01", "MUIVerb") == "암호 해제"
         cmd = _value(rf"{base}\shell\01\command")
         assert '--tool "암호 해제" "%1"' in cmd
@@ -44,8 +44,37 @@ def _subkeys(path):
 
 
 def test_sendto_link(tmp_path):
-    link = tmp_path / "PDF_Toolkit.lnk"
+    link = tmp_path / "Du_Toolkit.lnk"
     shell.add_sendto(link)
     assert link.is_file()
     shell.remove_sendto(link)
     assert not link.exists()
+
+
+def test_remove_legacy(tmp_path):
+    """v1.x(PDF_Toolkit) 이름 메뉴·바로가기를 지우고, 있었는지 알려 준다."""
+    try:
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{ROOT}\SystemFileAssociations\.pdf\shell\PDF_Toolkit\shell\00"):
+            pass
+        (tmp_path / "PDF_Toolkit.lnk").write_bytes(b"")
+        assert shell.remove_legacy([".pdf", ".docx"], ROOT, tmp_path) == (True, True)
+        assert not (tmp_path / "PDF_Toolkit.lnk").exists()
+        assert shell.remove_legacy([".pdf"], ROOT, tmp_path) == (False, False)
+    finally:
+        shell._delete_tree(ROOT)
+
+
+def test_migrate_settings(tmp_path):
+    """옛 설정은 새 설정이 비어 있을 때만 옮긴다."""
+    from PySide6.QtCore import QSettings
+
+    from du_toolkit.gui.main_window import migrate_settings
+
+    old = QSettings(str(tmp_path / "old.ini"), QSettings.IniFormat)
+    new = QSettings(str(tmp_path / "new.ini"), QSettings.IniFormat)
+    old.setValue("out_dir", "C:/결과")
+    migrate_settings(old, new)
+    assert new.value("out_dir") == "C:/결과"
+    old.setValue("out_dir", "C:/다른")
+    migrate_settings(old, new)
+    assert new.value("out_dir") == "C:/결과"

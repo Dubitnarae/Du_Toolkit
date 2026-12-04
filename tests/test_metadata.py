@@ -3,8 +3,8 @@
 import pikepdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, NotPdfError
-from pdf_toolkit.core.metadata import date_text, read_metadata, write_metadata
+from du_toolkit.core.common import EncryptedInputError, NotPdfError
+from du_toolkit.core.metadata import date_text, read_metadata, write_metadata
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def test_encrypted_and_fake(aes_pdf, fake_pdf):
 
 
 def test_window(qtbot, info_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

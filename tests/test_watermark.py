@@ -3,8 +3,8 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, ToolkitError
-from pdf_toolkit.core.watermark import add_watermark
+from du_toolkit.core.common import EncryptedInputError, ToolkitError
+from du_toolkit.core.watermark import add_watermark
 
 TEXT = {
     "kind": "텍스트", "text": "대외비", "image": "", "size": 60, "color": "회색", "opacity": 30,
@@ -79,7 +79,7 @@ def test_errors(plain_pdf, aes_pdf, tmp_path):
 
 
 def test_window_preview(qtbot, plain_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

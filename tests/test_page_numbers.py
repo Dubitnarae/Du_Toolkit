@@ -3,8 +3,8 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, NotPdfError, PageRangeError
-from pdf_toolkit.core.page_numbers import add_page_numbers, target_pages
+from du_toolkit.core.common import EncryptedInputError, NotPdfError, PageRangeError
+from du_toolkit.core.page_numbers import add_page_numbers, target_pages
 from .conftest import make_pdf
 
 OPTS = {"position": "아래 가운데", "format": "1", "start": 1, "size": 10, "margin": 10, "pages": ""}
@@ -71,7 +71,7 @@ def test_errors(aes_pdf, fake_pdf):
 
 
 def test_window_preview(qtbot, plain_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

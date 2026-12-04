@@ -1,26 +1,31 @@
-# PDF_Toolkit
+# Du_Toolkit
 
 회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 Windows용 PDF 도구.
 암호 해제, 병합, 분할, PDF↔이미지 변환부터 시작해 기능을 하나씩 늘려 간다.
-개인 업무용이며 GitHub 공개 저장소(Dubitnarae/PDF_Toolkit, AGPL-3.0)로 관리한다.
-작업 폴더는 `C:\Du_gram\Du_App\PDF_Toolkit`(Synology 동기화 폴더). `.venv`는 동기화에서 뺀다.
+개인 업무용이며 GitHub 공개 저장소(Dubitnarae/Du_Toolkit, AGPL-3.0)로 관리한다.
+작업 폴더는 `C:\Du_gram\Du_App\Du_Toolkit`(Synology 동기화 폴더). `.venv`는 동기화에서 뺀다.
 개발자 표시는 KIM YEONGDO.
+
+v1.x 때 이름은 PDF_Toolkit(2026-12-04 v2.0에서 Du_Toolkit 으로 바꿈). 옛 이름은 `LEGACY_NAME` 한 곳에서 쓰고, 옮기기는
+updater(`new_home`·`retire_legacy`: 옛 설치 폴더 → 옆의 Du_Toolkit 폴더), shell(`remove_legacy`), main_window(`migrate_settings`)가 한다.
+v1.0~1.2 는 `PDF_Toolkit_v*.zip`만 알아보므로 publish.ps1 이 다리 버전 `dist\PDF_Toolkit_v1.3.0.zip`을 같이 건다.
+다음 계획: PDF·이미지를 탭으로 나누고 이미지 도구(압축·크기·자르기·형식 변환·회전·워터마크·밈) 추가(v2.1). AI 기능(배경 제거 등)은 보류.
 
 ## 명령어
 
 ```powershell
 uv sync                                   # 의존성 설치
-uv run python -m pdf_toolkit              # GUI 실행
+uv run python -m du_toolkit              # GUI 실행
 uv run pytest                             # 전체 테스트
 uv run pytest tests/test_unlock.py -q     # 특정 테스트
-uv run pyinstaller packaging/pdf_toolkit.spec --noconfirm   # exe 빌드
+uv run pyinstaller packaging/du_toolkit.spec --noconfirm   # exe 빌드
 .\scripts\build.ps1                       # 테스트 → 빌드 → exe 점검(--selftest) → zip·sha256 → 깨짐 검사
 .\scripts\publish.ps1                     # push → 태그 → GitHub 릴리스 → 내려받아 대조 (dist\RELEASE_NOTES_v<버전>.md 먼저)
 ```
 
-- 릴리스: `pyproject.toml` 버전 올리기 → CHANGELOG.md → 커밋 → build.ps1 → 릴리스 노트 → publish.ps1. 태그·제목은 `vX.Y`(0.1.0 → v0.1), 첨부는 `PDF_Toolkit_v<버전>.zip`과 `.zip.sha256`(자동 업데이트가 이 이름을 읽는다).
-- `PDF_Toolkit.exe --selftest`: 기능별로 임시 폴더에서 돌려 본다(결과 `%TEMP%\PDF_Toolkit_selftest.txt`, 종료 코드 0/1). 빌드에서 파일이 빠졌는지 잡는 용도.
-- 도구를 추가하면 `selftest.py`의 `EXPECTED_TOOLS`도 올린다. 도구는 실행 중에 폴더를 읽어 불러오므로 spec의 `collect_submodules("pdf_toolkit.gui.tools")`가 없으면 exe에서 빠진다(v0.1~v0.3 공개본이 그랬음).
+- 릴리스: `pyproject.toml` 버전 올리기 → CHANGELOG.md → 커밋 → build.ps1 → 릴리스 노트 → publish.ps1. 태그·제목은 `vX.Y`(0.1.0 → v0.1), 첨부는 `Du_Toolkit_v<버전>.zip`과 `.zip.sha256`(자동 업데이트가 이 이름을 읽는다).
+- `Du_Toolkit.exe --selftest`: 기능별로 임시 폴더에서 돌려 본다(결과 `%TEMP%\Du_Toolkit_selftest.txt`, 종료 코드 0/1). 빌드에서 파일이 빠졌는지 잡는 용도.
+- 도구를 추가하면 `selftest.py`의 `EXPECTED_TOOLS`도 올린다. 도구는 실행 중에 폴더를 읽어 불러오므로 spec의 `collect_submodules("du_toolkit.gui.tools")`가 없으면 exe에서 빠진다(v0.1~v0.3 공개본이 그랬음).
 - spec의 `DROP` 목록으로 쓰지 않는 파일(pymupdf 레이아웃 모델, Qt Quick 등)을 뺀다. 새 기능이 그쪽을 쓰게 되면 목록에서 지운다.
 
 ## 기술 스택
@@ -31,14 +36,14 @@ uv run pyinstaller packaging/pdf_toolkit.spec --noconfirm   # exe 빌드
 - 렌더링·편집(이미지 변환, 압축, 워터마크, 쪽 번호, 가리기): PyMuPDF
   - `import pymupdf`로 쓴다. 옛 이름 `import fitz`는 쓰지 않는다.
 - Office·한글 → PDF(3단계): pywin32 COM 자동화
-- OCR: PyMuPDF 안의 Tesseract + `src/pdf_toolkit/tessdata`(tessdata_fast kor·eng, Apache-2.0, 커밋 87416418에서 받음). Tesseract 설치는 필요 없다
+- OCR: PyMuPDF 안의 Tesseract + `src/du_toolkit/tessdata`(tessdata_fast kor·eng, Apache-2.0, 커밋 87416418에서 받음). Tesseract 설치는 필요 없다
 - 테스트: pytest, pytest-qt / 빌드: PyInstaller(onedir)
 - 라이선스: 저장소 전체 AGPL-3.0(PyMuPDF가 AGPL). 새 의존성은 추가 전에 라이선스를 확인하고 나에게 먼저 물어본다.
 
 ## 폴더 구조
 
 ```
-src/pdf_toolkit/
+src/du_toolkit/
   __main__.py        # GUI 실행 진입점
   shell.py           # 탐색기 보내기·우클릭 메뉴(HKCU)
   core/              # PDF 처리 함수. PySide6 import 금지
@@ -108,7 +113,7 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 ## 화면과 코드 스타일
 
 - 메뉴, 버튼, 메시지 등 모든 화면 문구는 한국어.
-- 설정(마지막 저장 폴더, 해상도 등)은 `QSettings("Dubitnarae", "PDF_Toolkit")`에 저장한다.
+- 설정(마지막 저장 폴더, 해상도 등)은 `QSettings("Dubitnarae", "Du_Toolkit")`에 저장한다.
 - 타입 힌트를 쓰고, 함수에는 한국어로 한 줄 설명을 단다. 주석도 한국어.
 - 버전은 `pyproject.toml`의 `version` 한 곳에서만 관리하고, 창 제목과 정보 창은 그 값을 읽는다.
 - 정보 창에는 버전, AGPL-3.0 고지, 소스 저장소 링크, 사용 라이브러리와 라이선스를 표시한다.

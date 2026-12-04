@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from pdf_toolkit.core import office
-from pdf_toolkit.core.common import ToolkitError
+from du_toolkit.core import office
+from du_toolkit.core.common import ToolkitError
 
 
 class FakeCom:
@@ -129,7 +129,7 @@ def test_available_programs_reads_registry():
 
 
 def test_panel_opens(qtbot):
-    from pdf_toolkit.gui.tools.office_to_pdf import OfficePanel
+    from du_toolkit.gui.tools.office_to_pdf import OfficePanel
 
     panel = OfficePanel()
     qtbot.addWidget(panel)

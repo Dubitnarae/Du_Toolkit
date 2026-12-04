@@ -5,7 +5,7 @@ import threading
 import pikepdf
 import pytest
 
-from pdf_toolkit.core.common import CancelledError, check_cancel, output_path
+from du_toolkit.core.common import CancelledError, check_cancel, output_path
 
 from .conftest import TEST_PASSWORD
 

@@ -3,8 +3,8 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, NotPdfError, PageRangeError, ToolkitError
-from pdf_toolkit.core.images import A4, images_to_pdf, pdf_to_images
+from du_toolkit.core.common import EncryptedInputError, NotPdfError, PageRangeError, ToolkitError
+from du_toolkit.core.images import A4, images_to_pdf, pdf_to_images
 
 from .conftest import make_pdf
 
@@ -101,7 +101,7 @@ def test_images_to_pdf_errors(tmp_path):
 
 
 def test_window_images(qtbot, plain_pdf, tmp_path):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

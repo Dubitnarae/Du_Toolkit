@@ -227,4 +227,4 @@ __marimo__/
 samples/
 
 # 빌드 설정은 커밋한다
-!packaging/pdf_toolkit.spec
+!packaging/du_toolkit.spec

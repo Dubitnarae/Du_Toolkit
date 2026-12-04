@@ -3,8 +3,8 @@
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, ToolkitError
-from pdf_toolkit.core.organize import organize_pages
+from du_toolkit.core.common import EncryptedInputError, ToolkitError
+from du_toolkit.core.organize import organize_pages
 
 from .conftest import make_pdf
 
@@ -38,7 +38,7 @@ def test_errors(plain_pdf, aes_pdf):
 
 
 def test_window_thumbnails(qtbot, tmp_path):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     big = make_pdf(tmp_path / "큰 문서.pdf", pages=120)
     win = MainWindow()

@@ -3,9 +3,9 @@
 import pikepdf
 import pytest
 
-from pdf_toolkit.core.common import NotPdfError, WrongPasswordError
-from pdf_toolkit.core.unlock import NotEncryptedError, unlock_pdf
-from pdf_toolkit.gui.tools import all_tools
+from du_toolkit.core.common import NotPdfError, WrongPasswordError
+from du_toolkit.core.unlock import NotEncryptedError, unlock_pdf
+from du_toolkit.gui.tools import all_tools
 
 from .conftest import TEST_PASSWORD
 
@@ -72,7 +72,7 @@ def test_name_collision(aes_pdf):
 
 
 def test_window_unlock(qtbot, aes_pdf, plain_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

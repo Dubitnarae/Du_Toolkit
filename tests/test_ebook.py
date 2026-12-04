@@ -5,8 +5,8 @@ import zipfile
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import NotPdfError
-from pdf_toolkit.core.ebook import ebook_to_pdf
+from du_toolkit.core.common import NotPdfError
+from du_toolkit.core.ebook import ebook_to_pdf
 
 
 def _text(pdf):

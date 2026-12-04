@@ -5,8 +5,8 @@ import os
 import pymupdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError
-from pdf_toolkit.core.compress import NotSmallerError, compress_pdf
+from du_toolkit.core.common import EncryptedInputError
+from du_toolkit.core.compress import NotSmallerError, compress_pdf
 
 
 @pytest.fixture
@@ -51,7 +51,7 @@ def test_encrypted(aes_pdf):
 
 
 def test_window_shows_sizes(qtbot, image_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

@@ -3,8 +3,8 @@
 import pikepdf
 import pytest
 
-from pdf_toolkit.core.common import EncryptedInputError, NotPdfError, ToolkitError
-from pdf_toolkit.core.protect import protect_pdf
+from du_toolkit.core.common import EncryptedInputError, NotPdfError, ToolkitError
+from du_toolkit.core.protect import protect_pdf
 
 PW = "새암호-1234"
 
@@ -46,7 +46,7 @@ def test_not_pdf(fake_pdf):
 
 
 def test_window_mismatch(qtbot, plain_pdf):
-    from pdf_toolkit.gui.main_window import MainWindow
+    from du_toolkit.gui.main_window import MainWindow
 
     win = MainWindow()
     qtbot.addWidget(win)

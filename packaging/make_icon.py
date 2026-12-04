@@ -1,4 +1,4 @@
-"""프로그램 아이콘(src/pdf_toolkit/icon.ico)을 PySide6로 그린다. 한 번만 실행: uv run python packaging/make_icon.py"""
+"""프로그램 아이콘(src/du_toolkit/icon.ico)을 PySide6로 그린다. 한 번만 실행: uv run python packaging/make_icon.py"""
 
 import sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter, QPainterPath
 
-OUT = Path(__file__).resolve().parents[1] / "src" / "pdf_toolkit" / "icon.ico"
+OUT = Path(__file__).resolve().parents[1] / "src" / "du_toolkit" / "icon.ico"
 
 
 def draw(size: int) -> QImage:
