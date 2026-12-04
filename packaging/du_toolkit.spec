@@ -54,7 +54,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "pytest", "pytestqt", "PyInstaller", "numpy", "pymupdf.layout"] + QT_EXCLUDES,
+    excludes=["tkinter", "pytest", "pytestqt", "PyInstaller", "pymupdf.layout"] + QT_EXCLUDES,  # numpy는 AI 도구(onnxruntime)가 씀
     noarchive=False,
     optimize=0,
 )
