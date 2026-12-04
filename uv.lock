@@ -25,6 +25,7 @@ name = "du-toolkit"
 version = "2.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "onnxruntime" },
     { name = "pikepdf" },
     { name = "pillow" },
     { name = "pillow-heif" },
@@ -42,6 +43,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "onnxruntime", specifier = ">=1.32.0" },
     { name = "pikepdf", specifier = ">=10.18.3" },
     { name = "pillow", specifier = ">=11" },
     { name = "pillow-heif", specifier = ">=1.9.0" },

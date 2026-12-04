@@ -106,3 +106,11 @@ def photo_heic(tmp_path):
     path = tmp_path / "아이폰.heic"
     _noise_image(300, 200).save(path, "HEIF")
     return path
+
+
+def need_model(key: str) -> None:
+    """실제 AI 모델이 이 PC에 받아져 있을 때만 시험한다(GitHub Actions에서는 건너뜀)."""
+    from du_toolkit.core.ai_common import has_model
+
+    if not has_model(key):
+        pytest.skip(f"AI 모델 '{key}'이 없어 건너뜀")

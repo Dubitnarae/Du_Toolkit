@@ -8,6 +8,7 @@ authors = [
 requires-python = ">=3.12"
 license = "AGPL-3.0-or-later"
 dependencies = [
+    "onnxruntime>=1.32.0",
     "pikepdf>=10.18.3",
     "pillow>=11",
     "pillow-heif>=1.9.0",
