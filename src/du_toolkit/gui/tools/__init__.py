@@ -37,6 +37,7 @@ class Tool:
     make_panel: Callable[[], OptionsPanel] = field(default=OptionsPanel)
     per_file: bool = True
     order: int = 100
+    group: str = "PDF"  # 메인 창 탭 이름
 
 
 def all_tools() -> list[Tool]:
@@ -47,3 +48,12 @@ def all_tools() -> list[Tool]:
         if isinstance(tool, Tool):
             tools.append(tool)
     return sorted(tools, key=lambda t: (t.order, t.name))
+
+
+GROUPS = ("PDF", "이미지")  # 탭 순서
+
+
+def group_order(tools: list[Tool]) -> list[str]:
+    """도구들이 쓰는 탭 이름을 탭 순서대로."""
+    used = {t.group for t in tools}
+    return [g for g in GROUPS if g in used] + sorted(used - set(GROUPS))

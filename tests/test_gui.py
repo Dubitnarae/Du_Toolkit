@@ -65,3 +65,28 @@ def test_open_args_selects_tool_and_adds_files(qtbot, plain_pdf, tmp_path):
     assert win.tool is COPY_TOOL
     assert win.files.paths() == [plain_pdf]
     assert "1개는" in win.log.toPlainText()
+
+
+def test_tabs_split_tools_and_follow_selection(qtbot, tmp_path):
+    img_tool = Tool(name="그림복사", category="시험", extensions=(".png",), run=_copy, group="이미지")
+    both = Tool(name="그림→PDF", category="시험", extensions=(".png",), run=_copy)
+    win = MainWindow(tools=[COPY_TOOL, both, img_tool])
+    qtbot.addWidget(win)
+    assert win.groups == ["PDF", "이미지"]
+
+    def shown():
+        return [win.tool_list.item(i).text().strip() for i in range(win.tool_list.count())
+                if isinstance(win.tool_list.item(i).data(0x0100), Tool)]
+
+    win.select_group("PDF")
+    assert shown() == ["복사", "그림→PDF"]
+    win.select_tool("그림복사")  # 다른 탭 도구 → 탭도 바뀜
+    assert win.current_group() == "이미지" and win.tool is img_tool and shown() == ["그림복사"]
+
+    win2 = MainWindow(tools=[COPY_TOOL, both, img_tool])
+    qtbot.addWidget(win2)
+    win2.select_group("PDF")
+    png = tmp_path / "a.png"
+    png.write_bytes(b"x")
+    win2.open_args([str(png)])  # 도구 없이 이미지 → 이미지 탭
+    assert win2.current_group() == "이미지"

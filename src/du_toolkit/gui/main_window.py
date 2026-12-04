@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QRadioButton,
     QSplitter,
+    QTabBar,
     QVBoxLayout,
     QWidget,
 )
@@ -32,7 +33,7 @@ from PySide6.QtWidgets import (
 from du_toolkit import APP_NAME, AUTHOR, GITHUB_REPO, LEGACY_NAME, __version__, shell, updater
 from du_toolkit.gui import single_instance
 from du_toolkit.gui.file_list import FileList
-from du_toolkit.gui.tools import OptionsPanel, Tool, all_tools
+from du_toolkit.gui.tools import OptionsPanel, Tool, all_tools, group_order
 from du_toolkit.gui.update_worker import UpdateCheckWorker, UpdateDownloadWorker
 from du_toolkit.gui.worker import Worker
 
@@ -75,23 +76,25 @@ class MainWindow(QMainWindow):
         self._update_check: UpdateCheckWorker | None = None
         self._update_dl: UpdateDownloadWorker | None = None
 
-        # 왼쪽: 도구 목록 (분류 제목 + 도구)
+        # 왼쪽: 탭(PDF·이미지) + 도구 목록 (분류 제목 + 도구)
+        self.groups = group_order(self.tools)
+        self.tabs = QTabBar()
+        for g in self.groups:
+            self.tabs.addTab(g)
+        self.tabs.setVisible(len(self.groups) > 1)
         self.tool_list = QListWidget()
-        self.tool_list.setMaximumWidth(220)
-        category = None
-        for tool in self.tools:
-            if tool.category != category:
-                category = tool.category
-                header = QListWidgetItem(category)
-                header.setFlags(Qt.ItemFlag.NoItemFlags)
-                f = header.font()
-                f.setBold(True)
-                header.setFont(f)
-                self.tool_list.addItem(header)
-            item = QListWidgetItem("  " + tool.name)
-            item.setData(Qt.ItemDataRole.UserRole, tool)
-            self.tool_list.addItem(item)
         self.tool_list.currentItemChanged.connect(self._on_tool_changed)
+        last = settings().value("tab", "", str)
+        if last in self.groups:
+            self.tabs.setCurrentIndex(self.groups.index(last))
+        self._fill_tools()
+        self.tabs.currentChanged.connect(self._on_tab_changed)
+        left = QWidget()
+        left.setMaximumWidth(220)
+        ll = QVBoxLayout(left)
+        ll.setContentsMargins(0, 0, 0, 0)
+        ll.addWidget(self.tabs)
+        ll.addWidget(self.tool_list)
 
         # 오른쪽: 작업 영역
         self.title = QLabel("왼쪽에서 도구를 고르세요." if self.tools else "아직 등록된 도구가 없습니다.")
@@ -152,7 +155,7 @@ class MainWindow(QMainWindow):
         rl.addWidget(self.log, 2)
 
         splitter = QSplitter()
-        splitter.addWidget(self.tool_list)
+        splitter.addWidget(left)
         splitter.addWidget(right)
         splitter.setStretchFactor(1, 1)
         self.setCentralWidget(splitter)
@@ -176,7 +179,44 @@ class MainWindow(QMainWindow):
 
         self._set_running(False)
 
-    # ---- 도구 선택 ----
+    # ---- 탭·도구 선택 ----
+    def current_group(self) -> str:
+        """지금 고른 탭 이름."""
+        return self.groups[self.tabs.currentIndex()] if self.groups else ""
+
+    def _fill_tools(self) -> None:
+        """지금 탭의 도구로 목록을 채운다."""
+        group = self.current_group()
+        self.tool_list.blockSignals(True)
+        self.tool_list.clear()
+        category = None
+        for tool in self.tools:
+            if tool.group != group:
+                continue
+            if tool.category != category:
+                category = tool.category
+                header = QListWidgetItem(category)
+                header.setFlags(Qt.ItemFlag.NoItemFlags)
+                f = header.font()
+                f.setBold(True)
+                header.setFont(f)
+                self.tool_list.addItem(header)
+            item = QListWidgetItem("  " + tool.name)
+            item.setData(Qt.ItemDataRole.UserRole, tool)
+            self.tool_list.addItem(item)
+            if tool is self.tool:
+                self.tool_list.setCurrentItem(item)
+        self.tool_list.blockSignals(False)
+
+    def _on_tab_changed(self, _index: int) -> None:
+        settings().setValue("tab", self.current_group())
+        self._fill_tools()
+
+    def select_group(self, group: str) -> None:
+        """이름으로 탭을 고른다."""
+        if group in self.groups:
+            self.tabs.setCurrentIndex(self.groups.index(group))
+
     def _on_tool_changed(self, item: QListWidgetItem | None, _prev: QListWidgetItem | None = None) -> None:
         tool = item.data(Qt.ItemDataRole.UserRole) if item else None
         if not isinstance(tool, Tool):
@@ -196,7 +236,11 @@ class MainWindow(QMainWindow):
             self.panel.set_files(self.files.paths())
 
     def select_tool(self, name: str) -> None:
-        """이름으로 도구를 고른다."""
+        """이름으로 도구를 고른다(다른 탭 도구면 탭도 바꾼다)."""
+        tool = next((t for t in self.tools if t.name == name), None)
+        if tool is None:
+            return
+        self.select_group(tool.group)
         for i in range(self.tool_list.count()):
             t = self.tool_list.item(i).data(Qt.ItemDataRole.UserRole)
             if isinstance(t, Tool) and t.name == name:
@@ -211,6 +255,11 @@ class MainWindow(QMainWindow):
             args = args[2:]
         if not args:
             return
+        if self.tool is None:  # 도구를 안 골랐으면 파일을 받는 탭으로 (이미지는 PDF 탭에도 있어 뒤쪽 탭 우선)
+            ext = Path(args[0]).suffix.lower()
+            hit = [g for g in self.groups if any(t.group == g and ext in t.extensions for t in self.tools)]
+            if hit:
+                self.select_group(hit[-1])
         added = self.files.add_paths(args)
         if added < len(args):
             self.log.appendPlainText(f"받은 파일 {len(args)}개 중 {len(args) - added}개는 이 도구에 맞지 않거나 이미 있어 뺐습니다.")
@@ -308,6 +357,7 @@ class MainWindow(QMainWindow):
         self.run_btn.setEnabled(not running and self.tool is not None)
         self.cancel_btn.setEnabled(running)
         self.tool_list.setEnabled(not running)
+        self.tabs.setEnabled(not running)
 
     # ---- 정보 ----
     def about_text(self) -> str:
