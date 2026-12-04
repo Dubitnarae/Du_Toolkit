@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 17  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 18  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -134,6 +134,27 @@ def run() -> int:
                 return "한글 메모" in page_text(ebook_to_pdf(txt), 0)
 
             checks.append(("TXT→PDF", ebook_ok))
+
+            # 이미지 탭: Pillow·pillow-heif DLL이 빠지면 여기서 실패한다
+            import os
+
+            from PIL import Image
+
+            from du_toolkit.core.image_common import open_image
+
+            photo = d / "사진.jpg"
+            Image.frombytes("RGB", (200, 150), os.urandom(200 * 150 * 3)).save(photo, quality=100)
+            heic = d / "사진.heic"
+            open_image(photo).save(heic, "HEIF")  # open_image가 HEIF 플러그인을 켠다
+
+            def image_ok(fn) -> bool:
+                with Image.open(fn()) as im:
+                    return im.width > 0
+
+            from du_toolkit.core.image_compress import compress_image
+
+            checks.append(("HEIC 열기", lambda: open_image(heic).size == (200, 150)))
+            checks.append(("이미지 압축", lambda: image_ok(lambda: compress_image(photo, "강"))))
 
             def tools_ok() -> bool:
                 # 도구 패널 파일이 exe에 빠지면 창에 '등록된 도구가 없습니다'가 뜬다(v0.1~v0.3.1 시험판)
