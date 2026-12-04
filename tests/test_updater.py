@@ -21,6 +21,23 @@ def test_is_newer():
 def test_zip_name_pattern():
     assert updater.ZIP_RE.match("PDF_Toolkit_v0.1.0.zip").group(1) == "0.1.0"
     assert updater.ZIP_RE.match("PDF_Toolkit_v0.1.0.zip.sha256") is None
+    assert updater.ZIP_RE.match("Du_Toolkit_v2.0.zip").group(1) == "2.0"
+
+
+def test_latest_release_picks_highest(monkeypatch):
+    """옛 이름 다리 zip(v1.3)과 새 이름 zip(v2.0)이 같이 있으면 v2.0을 고른다."""
+    import json
+
+    names = ("PDF_Toolkit_v1.3.zip", "PDF_Toolkit_v1.3.zip.sha256", "Du_Toolkit_v2.0.zip", "Du_Toolkit_v2.0.zip.sha256")
+    assets = [{"name": n, "browser_download_url": "u/" + n} for n in names]
+    monkeypatch.setattr(updater, "_get", lambda *a: json.dumps({"assets": assets}).encode())
+    rel = updater.latest_release()
+    assert (rel.version, rel.zip_name, rel.sha256_url) == ("2.0", "Du_Toolkit_v2.0.zip", "u/Du_Toolkit_v2.0.zip.sha256")
+
+
+def test_extract_new_name(tmp_path):
+    zp, _ = _release_zip(tmp_path, {"Du_Toolkit/Du_Toolkit.exe": b"exe"})
+    assert updater.extract(zp, tmp_path / "out").name == "Du_Toolkit"
 
 
 def _release_zip(tmp_path: Path, members: dict[str, bytes]) -> tuple[Path, Path]:

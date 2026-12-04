@@ -32,7 +32,9 @@ from pdf_toolkit import APP_NAME, GITHUB_REPO, __version__
 
 APP_DIR_NAME = APP_NAME  # zip 안의 폴더 이름 = spec의 COLLECT name
 EXE_NAME = APP_DIR_NAME + ".exe"
-ZIP_RE = re.compile(r"^PDF_Toolkit_v(\d+(?:\.\d+)*)\.zip$", re.I)
+# v2.0부터 이름이 Du_Toolkit. 옛 이름 다리 zip과 새 이름 zip이 같이 걸려 있으면 높은 버전을 고른다
+ZIP_RE = re.compile(r"^(?:PDF|Du)_Toolkit_v(\d+(?:\.\d+)*)\.zip$", re.I)
+APP_DIRS = ("Du_Toolkit", "PDF_Toolkit")  # zip 안의 앱 폴더 이름 = exe 이름
 APPLY_FLAG = "--apply-update"
 USER_AGENT = f"PDF_Toolkit/{__version__}"
 
@@ -93,11 +95,12 @@ def latest_release(repo: str = GITHUB_REPO, timeout: float = 8) -> Release | Non
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise UpdateError(f"업데이트 서버에 연결할 수 없습니다: {getattr(e, 'reason', e)}") from e
     assets = {a["name"]: a["browser_download_url"] for a in data.get("assets", [])}
-    for name, link in assets.items():
-        if m := ZIP_RE.match(name):
-            return Release(m.group(1), name, link, assets.get(name + ".sha256"),
-                           data.get("body") or "", data.get("html_url") or "")
-    return None
+    found = [(m.group(1), name) for name in assets if (m := ZIP_RE.match(name))]
+    if not found:
+        return None
+    ver, name = max(found, key=lambda f: version_tuple(f[0]))
+    return Release(ver, name, assets[name], assets.get(name + ".sha256"),
+                   data.get("body") or "", data.get("html_url") or "")
 
 
 def check(current: str = __version__) -> Release | None:
@@ -160,10 +163,10 @@ def extract(zip_path: Path, dest_dir: Path) -> Path:
             if root != target and root not in target.parents:
                 raise UpdateError(f"압축 파일에 잘못된 경로가 있습니다: {name}")
         z.extractall(dest_dir)
-    app = dest_dir / APP_DIR_NAME
-    if not (app / EXE_NAME).is_file():
-        raise UpdateError(f"압축 파일에 {APP_DIR_NAME}\\{EXE_NAME}이 없습니다.")
-    return app
+    for d in APP_DIRS:
+        if (dest_dir / d / f"{d}.exe").is_file():
+            return dest_dir / d
+    raise UpdateError(f"압축 파일에 {APP_DIR_NAME}\\{EXE_NAME}이 없습니다.")
 
 
 # ------------------------------------------------------------ 설치
@@ -200,7 +203,7 @@ def prepare(rel: Release, progress=None) -> Path:
 
 def launch_apply(new_app: Path, target: Path) -> None:
     """새 버전 exe를 설치 모드로 실행한다. 호출한 쪽은 곧바로 프로그램을 끝내야 한다."""
-    args = [str(new_app / EXE_NAME), APPLY_FLAG, str(target), str(os.getpid())]
+    args = [str(new_app / f"{new_app.name}.exe"), APPLY_FLAG, str(target), str(os.getpid())]
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     subprocess.Popen(args, cwd=str(new_app), creationflags=flags, close_fds=True)
 
