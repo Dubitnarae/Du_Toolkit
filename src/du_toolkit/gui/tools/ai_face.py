@@ -6,37 +6,14 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw
-from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QRadioButton, QVBoxLayout
 
 from du_toolkit.core.ai_common import has_model, size_mb
 from du_toolkit.core.ai_face import STYLES, blur_boxes, blur_faces_image, chosen_boxes, detect_faces
 from du_toolkit.core.image_common import IMAGE_IN, open_image
-from du_toolkit.gui.image_preview import ImagePreview
+from du_toolkit.gui.image_preview import ImagePreview, PathJob
 from du_toolkit.gui.main_window import settings
 from du_toolkit.gui.tools import OptionsPanel, Tool
-
-_alive: set[QThread] = set()  # 패널이 먼저 지워져도 스레드가 끝날 때까지 살아 있게
-
-
-class _Detect(QThread):
-    """첫 그림에서 얼굴을 찾는다(큰 사진은 1~2초)."""
-
-    done = Signal(str, list, tuple, str)  # 경로, 상자들, 그림 크기, 오류
-
-    def __init__(self, path: Path) -> None:
-        super().__init__()
-        self.path = path
-        _alive.add(self)
-        self.finished.connect(lambda: _alive.discard(self))
-
-    def run(self) -> None:
-        try:
-            im = open_image(self.path)
-            self.done.emit(str(self.path), detect_faces(im), im.size, "")
-        except Exception as e:  # 미리보기 실패가 창을 멈추게 하지 않게
-            self.done.emit(str(self.path), [], (1, 1), str(e))
-
 
 def _inside(pt: tuple[float, float], box) -> bool:
     return box[0] <= pt[0] <= box[2] and box[1] <= pt[1] <= box[3]
@@ -82,7 +59,7 @@ class FaceBlurPanel(OptionsPanel):
         self.size: tuple[int, int] = (1, 1)
         self.skip: set[int] = set()
         self.add: list[tuple] = []
-        self._job: _Detect | None = None
+        self._job: PathJob | None = None
         self._update()
 
     def style(self) -> str:
@@ -100,16 +77,20 @@ class FaceBlurPanel(OptionsPanel):
             self.status.setText(f"얼굴 찾기 모델({size_mb('face')})이 아직 없습니다. 실행하면 GitHub에서 한 번 받습니다.")
         else:
             self.status.setText("얼굴을 찾는 중…")
-            self._job = _Detect(first)
+            def find(path: Path) -> tuple[list, tuple[int, int]]:
+                im = open_image(path)
+                return detect_faces(im), im.size
+
+            self._job = PathJob(first, find)
             self._job.done.connect(self._on_found)
             self._job.start()
         self._update()
 
-    def _on_found(self, path: str, found: list, size: tuple, error: str) -> None:
+    def _on_found(self, path: str, result, error: str) -> None:
         if self.first is None or path != str(self.first):
             return  # 그사이 목록이 바뀜
-        self.found, self.size = found, size
-        self.status.setText(error or f"첫 그림에서 얼굴 {len(found)}개를 찾았습니다.")
+        self.found, self.size = result if result else ([], (1, 1))
+        self.status.setText(error or f"첫 그림에서 얼굴 {len(self.found)}개를 찾았습니다.")
         self._update()
 
     def _on_click(self, frac: tuple) -> None:

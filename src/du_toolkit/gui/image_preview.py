@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from PIL import Image
+from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage, QPixmap
 
 from du_toolkit.core.common import ToolkitError
@@ -54,3 +56,24 @@ class ImagePreview(BoxPreview):
             return
         img = QImage(out.tobytes(), out.width, out.height, out.width * 4, QImage.Format.Format_RGBA8888).copy()
         self.setPixmap(QPixmap.fromImage(img))
+
+
+_alive: set[QThread] = set()  # 패널이 먼저 지워져도 스레드가 끝날 때까지 살아 있게
+
+
+class PathJob(QThread):
+    """첫 그림에 오래 걸리는 계산(AI 모델)을 따로 돌린다. done(경로, 결과, 오류 문구)."""
+
+    done = Signal(str, object, str)
+
+    def __init__(self, path: Path, fn: Callable[[Path], Any]) -> None:
+        super().__init__()
+        self.path, self.fn = path, fn
+        _alive.add(self)
+        self.finished.connect(lambda: _alive.discard(self))
+
+    def run(self) -> None:
+        try:
+            self.done.emit(str(self.path), self.fn(self.path), "")
+        except Exception as e:  # 미리보기 실패가 창을 멈추게 하지 않게
+            self.done.emit(str(self.path), None, str(e))

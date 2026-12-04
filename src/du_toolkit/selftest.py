@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 25  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 26  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
