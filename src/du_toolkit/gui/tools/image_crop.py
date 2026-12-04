@@ -70,7 +70,7 @@ class ImageCropPanel(OptionsPanel):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addLayout(left, 1)
-        row.addWidget(self.preview)
+        row.addWidget(self.preview, 2)  # 남는 공간은 미리보기에
         (self.by_ratio if s.value(KEY + "mode", "margin") == "ratio" else self.by_margin).setChecked(True)
 
     def _on_boxed(self, box: tuple) -> None:

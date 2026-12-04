@@ -8,7 +8,7 @@ from typing import Any
 
 from PIL import Image
 from PySide6.QtCore import QThread, Signal
-from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtGui import QImage
 
 from du_toolkit.core.common import ToolkitError
 from du_toolkit.core.image_common import open_image
@@ -40,22 +40,17 @@ class ImagePreview(BoxPreview):
     def _render(self) -> None:
         self.serial += 1
         if self.source is None:
-            self.clear()
-            self.setText("이미지를 넣으면 미리보기가 나옵니다.")
+            self.show_image(None, "이미지를 넣으면 미리보기가 나옵니다.")
             self.noted.emit("")
             return
         try:
             out = self.draw(*self.thumb(self.source)).convert("RGBA")
         except ToolkitError as e:
-            self.clear()
-            self.setText(str(e))
-            return
+            return self.show_image(None, str(e))
         except Exception as e:  # 미리보기 실패가 창을 멈추게 하지 않게
-            self.clear()
-            self.setText(f"미리보기를 그리지 못했습니다: {e}")
-            return
+            return self.show_image(None, f"미리보기를 그리지 못했습니다: {e}")
         img = QImage(out.tobytes(), out.width, out.height, out.width * 4, QImage.Format.Format_RGBA8888).copy()
-        self.setPixmap(QPixmap.fromImage(img))
+        self.show_image(img)
 
 
 _alive: set[QThread] = set()  # 패널이 먼저 지워져도 스레드가 끝날 때까지 살아 있게

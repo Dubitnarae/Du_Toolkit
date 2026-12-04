@@ -53,7 +53,7 @@ class FaceBlurPanel(OptionsPanel):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addLayout(left, 1)
-        row.addWidget(self.preview)
+        row.addWidget(self.preview, 2)  # 남는 공간은 미리보기에
         self.first: Path | None = None
         self.found: list = []
         self.size: tuple[int, int] = (1, 1)

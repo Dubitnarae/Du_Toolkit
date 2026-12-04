@@ -56,7 +56,7 @@ class StampPanel(OptionsPanel):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addLayout(form, 1)
-        row.addWidget(self.preview)
+        row.addWidget(self.preview, 2)  # 남는 공간은 미리보기에
 
         for w in (self.image, self.pages):
             w.textChanged.connect(self._update)

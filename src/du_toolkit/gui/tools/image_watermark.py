@@ -76,7 +76,7 @@ class ImageWatermarkPanel(OptionsPanel):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addLayout(form, 1)
-        row.addWidget(self.preview)
+        row.addWidget(self.preview, 2)  # 남는 공간은 미리보기에
 
         self.is_text.toggled.connect(self._update)
         for w in (self.text, self.image):

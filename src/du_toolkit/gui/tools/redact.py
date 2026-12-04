@@ -64,7 +64,7 @@ class RedactPanel(OptionsPanel):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addLayout(left, 1)
-        row.addWidget(self.preview)
+        row.addWidget(self.preview, 2)  # 남는 공간은 미리보기에
         self.terms.textChanged.connect(self._update)
         self.pages.textChanged.connect(self._update)
         self._set_boxes([])

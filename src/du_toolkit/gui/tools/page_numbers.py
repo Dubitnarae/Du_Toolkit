@@ -50,7 +50,7 @@ class PageNumbersPanel(OptionsPanel):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addLayout(form, 1)
-        row.addWidget(self.preview)
+        row.addWidget(self.preview, 2)  # 남는 공간은 미리보기에
         for w in (self.position, self.format):
             w.currentTextChanged.connect(self._update_preview)
         for w in (self.start, self.size, self.margin):

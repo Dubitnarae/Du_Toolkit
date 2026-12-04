@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 from du_toolkit import APP_NAME, AUTHOR, GITHUB_REPO, LEGACY_NAME, __version__, shell, updater
 from du_toolkit.gui import single_instance
 from du_toolkit.gui.file_list import FileList
+from du_toolkit.gui.preview import PagePreview
 from du_toolkit.gui.tools import OptionsPanel, Tool, all_tools, group_order
 from du_toolkit.gui.update_worker import UpdateCheckWorker, UpdateDownloadWorker
 from du_toolkit.gui.worker import Worker
@@ -73,7 +74,7 @@ class MainWindow(QMainWindow):
     def __init__(self, tools: list[Tool] | None = None) -> None:
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} v{__version__}")
-        self.resize(1000, 680)
+        self.resize(1200, 820)
         self.tools = all_tools() if tools is None else tools
         self.tool: Tool | None = None
         self.panel: OptionsPanel | None = None
@@ -156,6 +157,7 @@ class MainWindow(QMainWindow):
         rl.addWidget(self.title)
         rl.addWidget(self.files, 3)
         rl.addWidget(self.options_box)
+        self.right_layout = rl
         rl.addWidget(out_box)
         rl.addLayout(run_row)
         rl.addWidget(self.log, 2)
@@ -234,6 +236,11 @@ class MainWindow(QMainWindow):
             self.panel.deleteLater()
         self.panel = tool.make_panel()
         self.options_layout.addWidget(self.panel)
+        # 미리보기가 있는 도구는 옵션 칸이 세로로 넓게(파일 목록은 조금 줄임)
+        has_preview = self.panel.findChild(PagePreview) is not None
+        self.right_layout.setStretchFactor(self.options_box, 6 if has_preview else 0)
+        self.right_layout.setStretchFactor(self.files, 1 if has_preview else 3)
+        self.right_layout.setStretchFactor(self.log, 1 if has_preview else 2)
         self._notify_files()
         self._set_running(False)
 

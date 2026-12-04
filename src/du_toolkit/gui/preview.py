@@ -8,13 +8,14 @@ from pathlib import Path
 import pymupdf
 from PySide6.QtCore import QCoreApplication, QPoint, QRect, QSize, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QImage, QMouseEvent, QPixmap
-from PySide6.QtWidgets import QLabel, QRubberBand
+from PySide6.QtWidgets import QLabel, QRubberBand, QSizePolicy
 
 from du_toolkit.core.common import ToolkitError, open_doc
 
 # 문서(메모리에서만 고침)를 받아 고치고, 보여 줄 쪽 번호(0부터) 또는 (쪽 번호, 알림 문구)를 돌려준다
 Draw = Callable[[pymupdf.Document], int | tuple[int, str]]
-SIZE = 300  # 미리보기 긴 변(px)
+SIZE = 900  # 미리보기를 그리는 긴 변(px). 화면에는 칸 크기에 맞춰 줄여 보인다
+MIN = 300  # 미리보기 칸 최소 크기
 _alive: set[QThread] = set()  # 패널이 먼저 지워져도 스레드 객체가 끝날 때까지 살아 있게
 
 
@@ -52,7 +53,10 @@ class PagePreview(QLabel):
 
     def __init__(self) -> None:
         super().__init__("PDF를 넣으면 미리보기가 나옵니다.")
-        self.setFixedSize(SIZE + 8, SIZE + 8)
+        self.setMinimumSize(MIN + 8, MIN + 8)
+        # 칸이 늘면 같이 커진다(그림 크기가 칸 크기를 밀어 올리지 않게 Ignored)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.image: QImage | None = None
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setWordWrap(True)
         self.setStyleSheet("QLabel { background: #dcdce2; color: #444; }")  # 흰 쪽의 경계가 보이게
@@ -78,8 +82,7 @@ class PagePreview(QLabel):
     def _render(self) -> None:
         self.serial += 1
         if self.source is None:
-            self.clear()
-            self.setText("PDF를 넣으면 미리보기가 나옵니다.")
+            self.show_image(None, "PDF를 넣으면 미리보기가 나옵니다.")
             self.noted.emit("")
             return
         job = _Render(self.serial, self.source, self.draw)
@@ -91,10 +94,25 @@ class PagePreview(QLabel):
             return
         self.noted.emit(note)
         if error:
-            self.clear()
-            self.setText(error)
+            self.show_image(None, error)
         else:
-            self.setPixmap(QPixmap.fromImage(img))
+            self.show_image(img)
+
+    def show_image(self, img: QImage | None, text: str = "") -> None:
+        """그린 그림(또는 안내 문구)을 칸 크기에 맞춰 보인다."""
+        self.image = img
+        if img is None:
+            self.clear()
+            self.setText(text)
+            return
+        self.setPixmap(QPixmap.fromImage(img).scaled(
+            self.width() - 8, self.height() - 8, Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation))
+
+    def resizeEvent(self, e) -> None:
+        super().resizeEvent(e)
+        if self.image is not None:
+            self.show_image(self.image)
 
 
 class BoxPreview(PagePreview):
