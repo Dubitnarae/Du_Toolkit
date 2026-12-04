@@ -168,6 +168,26 @@ def run() -> int:
             mark = {"kind": "텍스트", "text": "대외비", "image": "", "color": "회색", "size": 30, "opacity": 40,
                     "angle": 0, "position": "바둑판"}
             checks.append(("이미지 워터마크", lambda: image_ok(lambda: watermark_image(photo, mark))))
+            def ai_ok() -> bool:
+                # onnxruntime DLL이 exe에 들어갔는지. 모델은 처음 쓸 때 받으므로, 이 PC에 받아 둔 것만 실제로 돌린다
+                import onnxruntime
+
+                from du_toolkit.core.ai_common import MODELS, has_model
+
+                ok = "CPUExecutionProvider" in onnxruntime.get_available_providers()
+                got = [k for k in MODELS if has_model(k)]
+                lines.append(f"      onnxruntime {onnxruntime.__version__}, 받아 둔 모델: {', '.join(got) or '없음'}")
+                if "face" in got:
+                    from du_toolkit.core.ai_face import blur_faces_image
+
+                    ok &= blur_faces_image(photo, {"style": "흐림"})[0].is_file()
+                if "upscale" in got:
+                    from du_toolkit.core.ai_upscale import upscale
+
+                    ok &= upscale(Image.new("RGB", (40, 30)), 2).size == (80, 60)
+                return ok
+
+            checks.append(("AI 준비", ai_ok))
             checks.append(("밈 만들기", lambda: image_ok(lambda: meme_image(photo, {"top": "위", "bottom": "아래", "size": 12}))))
 
             def tools_ok() -> bool:

@@ -43,6 +43,10 @@ LIBRARIES = (
     ("PyMuPDF", "AGPL-3.0"),
     ("pywin32", "PSF-2.0"),
     ("Pillow", "MIT-CMU"),
+    ("onnxruntime", "MIT"),
+    ("AI 모델(처음 쓸 때 받음): YuNet 얼굴 찾기", "MIT"),
+    ("AI 모델: ISNet 배경 제거(DIS)", "Apache-2.0"),
+    ("AI 모델: Real-ESRGAN general x4v3", "BSD-3-Clause"),
     ("pillow-heif (libheif·libde265 LGPL-3.0, x265 GPL-2.0+)", "BSD-3-Clause"),
     ("Tesseract 언어 데이터 (tessdata_fast kor·eng)", "Apache-2.0"),
 )

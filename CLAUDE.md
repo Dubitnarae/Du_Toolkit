@@ -9,7 +9,7 @@
 v1.x 때 이름은 PDF_Toolkit(2026-12-04 v2.0에서 Du_Toolkit 으로 바꿈). 옛 이름은 `LEGACY_NAME` 한 곳에서 쓰고, 옮기기는
 updater(`new_home`·`retire_legacy`: 옛 설치 폴더 → 옆의 Du_Toolkit 폴더), shell(`remove_legacy`), main_window(`migrate_settings`)가 한다.
 v1.0~1.2 는 `PDF_Toolkit_v*.zip`만 알아보므로 publish.ps1 이 다리 버전 `dist\PDF_Toolkit_v1.3.0.zip`을 같이 건다.
-AI 기능(배경 제거·얼굴 흐림·업스케일)은 보류.
+AI 도구(v2.2): 얼굴 흐림·배경 제거·해상도 올리기, onnxruntime CPU. 모델은 릴리스 `models`(최신 아님 — 자동 업데이트가 releases/latest 를 보므로 반드시 `--latest=false`)에서 처음 쓸 때 받는다. 모델을 바꾸면 `core/ai_common.py` MODELS 의 크기·SHA256도 바꾼다. Real-ESRGAN은 .pth를 별도 환경(torch)에서 ONNX로 변환한 것.
 
 ## 명령어
 
@@ -149,3 +149,4 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - [x] (선택) OCR → v1.1 (2026-12-03)
 - [x] (선택) TXT·EPUB → PDF → v1.2 (2026-12-03)
 - [x] 이름 Du_Toolkit → v2.0, PDF·이미지 탭 + 이미지 도구 7개 → v2.1 (2026-12-04)
+- [x] AI 이미지 도구 3개 → v2.2 (2026-12-04)
