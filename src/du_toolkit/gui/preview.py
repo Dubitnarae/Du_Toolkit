@@ -101,6 +101,7 @@ class BoxPreview(PagePreview):
     """끌어서 상자를 그리면 쪽 비율(0~1) 상자를 알린다."""
 
     boxed = Signal(tuple)
+    clicked = Signal(tuple)  # 끌지 않고 누른 자리(그림 비율 0~1)
 
     def __init__(self) -> None:
         super().__init__()
@@ -132,9 +133,12 @@ class BoxPreview(PagePreview):
         rect = QRect(self.origin, e.position().toPoint()).normalized().intersected(area)
         self.origin = None
         self.band.hide()
-        if rect.width() < 3 or rect.height() < 3:  # 클릭만 한 것은 무시
-            return
         w, h = area.width(), area.height()
+        if rect.width() < 3 or rect.height() < 3:  # 끌지 않고 누르기만 함
+            p = e.position().toPoint()
+            if area.contains(p):
+                self.clicked.emit(((p.x() - area.left()) / w, (p.y() - area.top()) / h))
+            return
         self.boxed.emit((
             (rect.left() - area.left()) / w,
             (rect.top() - area.top()) / h,
