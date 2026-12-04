@@ -1,6 +1,6 @@
 [project]
 name = "du-toolkit"
-version = "2.0.0"
+version = "2.1.0"
 description = "회사 문서를 PC 안에서만 처리하는 PDF 도구"
 authors = [
     { name = "Dubitnarae", email = "107488940+Dubitnarae@users.noreply.github.com" }

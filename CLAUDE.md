@@ -1,6 +1,6 @@
 # Du_Toolkit
 
-회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 Windows용 PDF 도구.
+회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 Windows용 PDF·이미지 도구(v2.1부터 [PDF][이미지] 탭).
 암호 해제, 병합, 분할, PDF↔이미지 변환부터 시작해 기능을 하나씩 늘려 간다.
 개인 업무용이며 GitHub 공개 저장소(Dubitnarae/Du_Toolkit, AGPL-3.0)로 관리한다.
 작업 폴더는 `C:\Du_gram\Du_App\Du_Toolkit`(Synology 동기화 폴더). `.venv`는 동기화에서 뺀다.
@@ -9,7 +9,7 @@
 v1.x 때 이름은 PDF_Toolkit(2026-12-04 v2.0에서 Du_Toolkit 으로 바꿈). 옛 이름은 `LEGACY_NAME` 한 곳에서 쓰고, 옮기기는
 updater(`new_home`·`retire_legacy`: 옛 설치 폴더 → 옆의 Du_Toolkit 폴더), shell(`remove_legacy`), main_window(`migrate_settings`)가 한다.
 v1.0~1.2 는 `PDF_Toolkit_v*.zip`만 알아보므로 publish.ps1 이 다리 버전 `dist\PDF_Toolkit_v1.3.0.zip`을 같이 건다.
-다음 계획: PDF·이미지를 탭으로 나누고 이미지 도구(압축·크기·자르기·형식 변환·회전·워터마크·밈) 추가(v2.1). AI 기능(배경 제거 등)은 보류.
+AI 기능(배경 제거·얼굴 흐림·업스케일)은 보류.
 
 ## 명령어
 
@@ -33,6 +33,7 @@ uv run pyinstaller packaging/du_toolkit.spec --noconfirm   # exe 빌드
 - Python 3.12, 패키지 관리는 uv
 - GUI: PySide6
 - PDF 구조 조작(암호, 병합, 분할, 회전, 쪽 조작): pikepdf
+- 이미지 탭: Pillow + pillow-heif(HEIC 열기). 공통은 `core/image_common.py`(열 때 EXIF 방향대로 바로 세움, `save_like`로 원본 형식·EXIF 유지). 크기·글자는 그림 대비 %로 받아 미리보기 축소본과 결과가 같게. 글꼴은 Pretendard Bold → 맑은 고딕 Bold
 - 렌더링·편집(이미지 변환, 압축, 워터마크, 쪽 번호, 가리기): PyMuPDF
   - `import pymupdf`로 쓴다. 옛 이름 `import fitz`는 쓰지 않는다.
 - Office·한글 → PDF(3단계): pywin32 COM 자동화
@@ -71,6 +72,7 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 
 ### 도구 추가
 - 도구 하나 = `core/` 함수 + `gui/tools/` 패널 파일 + `tests/` 테스트 파일.
+- 도구 이름은 탭이 달라도 겹치지 않게(`--tool`·우클릭 메뉴가 이름으로 찾음: 이미지 쪽은 '이미지 압축'처럼). `Tool(group="이미지")`로 탭을 정한다.
 - 패널 파일은 이름, 분류, 받는 파일 형식, 옵션 위젯, 실행할 core 함수를 선언하고, 메인 창은 등록된 도구를 읽어 목록을 만든다. 메인 창 코드를 고치지 않고 도구를 추가할 수 있어야 한다.
 
 ### 파일 처리
@@ -145,3 +147,4 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - [x] (선택) GitHub Actions: .github/workflows/build.yml — push·PR마다 windows-latest에서 build.ps1, zip은 Artifacts(14일). 릴리스 공개는 그대로 publish.ps1
 - [x] (선택) OCR → v1.1 (2026-12-03)
 - [x] (선택) TXT·EPUB → PDF → v1.2 (2026-12-03)
+- [x] 이름 Du_Toolkit → v2.0, PDF·이미지 탭 + 이미지 도구 7개 → v2.1 (2026-12-04)

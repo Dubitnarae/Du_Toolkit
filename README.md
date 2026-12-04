@@ -2,12 +2,12 @@
 
 [![build](https://github.com/Dubitnarae/Du_Toolkit/actions/workflows/build.yml/badge.svg)](https://github.com/Dubitnarae/Du_Toolkit/actions/workflows/build.yml)
 
-회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 Windows용 PDF 도구입니다.
-암호 해제·설정, 병합, 분할, 쪽 정리, 압축, PDF↔이미지 변환, Word·Excel·PowerPoint·한글 → PDF(해당 프로그램이 설치된 PC), TXT·EPUB → PDF, 스캔 PDF 글자 인식(OCR), 쪽 번호·워터마크·서명·자르기·가리기·문서 정보 편집을 하고, 기능을 하나씩 늘려 갑니다.
+회사 문서를 외부 사이트에 올리지 않고 PC 안에서 처리하는 Windows용 PDF·이미지 도구입니다.
+암호 해제·설정, 병합, 분할, 쪽 정리, 압축, PDF↔이미지 변환, Word·Excel·PowerPoint·한글 → PDF(해당 프로그램이 설치된 PC), TXT·EPUB → PDF, 스캔 PDF 글자 인식(OCR), 쪽 번호·워터마크·서명·자르기·가리기·문서 정보 편집, 이미지 압축·크기 조절·형식 변환(HEIC 포함)·자르기·회전·워터마크·밈 만들기를 하고, 기능을 하나씩 늘려 갑니다.
 
 - 모든 처리는 PC 안에서만 합니다. 원본 파일은 덮어쓰지 않습니다.
 - 개발자: KIM YEONGDO
-- v1.x 때 이름은 PDF_Toolkit 이었습니다(v2.0부터 Du_Toolkit). v1.x 는 자동 업데이트로 넘어오며, 설치 폴더·설정·탐색기 메뉴도 새 이름으로 옮겨집니다. 이미지 도구는 다음 버전부터 들어갑니다.
+- v1.x 때 이름은 PDF_Toolkit 이었습니다(v2.0부터 Du_Toolkit). v1.x 는 자동 업데이트로 넘어오며, 설치 폴더·설정·탐색기 메뉴도 새 이름으로 옮겨집니다.
 - 라이선스: [GNU AGPL-3.0](LICENSE) (PyMuPDF가 AGPL)
 
 ## 내려받기·업데이트

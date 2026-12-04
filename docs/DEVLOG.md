@@ -1,5 +1,19 @@
 # 개발 로그
 
+## 2026-12-04 — PDF·이미지 탭, 이미지 도구 7개 → v2.1
+
+한 일
+- 계획 승인(Pillow·pillow-heif 추가, 자르기는 숫자+마우스 둘 다). 단계마다 커밋: ①탭 ②공통+압축 ③크기·형식 ④회전·자르기 ⑤워터마크·밈
+- Tool.group + 메인 창 QTabBar(마지막 탭 기억, select_tool·파일로 탭 자동 선택). 이름 겹침 피하려고 '이미지 압축'·'이미지 자르기'·'이미지 워터마크'
+- core/image_common.py: 열 때 exif_transpose(방향 태그는 지움), save_like 로 원본 형식·EXIF·ICC 유지, HEIC은 JPG로 저장
+- gui/image_preview.py: BoxPreview(가리기에서 preview.py 로 옮김)를 상속, 300px 축소본에 저장과 같은 함수를 적용
+- selftest 이미지 점검 8개(HEIC 열기 포함), 도구 24개
+
+남은 문제
+- 확인 대기: 자르기 미리보기에서 실제 마우스로 끌기, 회사 PC(Pretendard 없음 → 맑은 고딕 Bold)에서 글꼴 모양
+- 미리보기 원본 디코딩은 화면 스레드(큰 HEIC은 잠깐 멈춤, shortcut 주석)
+- 애니메이션 GIF는 받지 않음
+
 ## 2026-12-04 — 이름 바꾸기 PDF_Toolkit → Du_Toolkit (v1.3 다리, v2.0)
 
 한 일
