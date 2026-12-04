@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 18  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 20  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -155,6 +155,10 @@ def run() -> int:
 
             checks.append(("HEIC 열기", lambda: open_image(heic).size == (200, 150)))
             checks.append(("이미지 압축", lambda: image_ok(lambda: compress_image(photo, "강"))))
+            from du_toolkit.core.image_resize import convert_image, resize_image
+
+            checks.append(("크기 조절", lambda: image_ok(lambda: resize_image(photo, {"mode": "%", "percent": 50}))))
+            checks.append(("형식 변환", lambda: image_ok(lambda: convert_image(heic, "WEBP"))))
 
             def tools_ok() -> bool:
                 # 도구 패널 파일이 exe에 빠지면 창에 '등록된 도구가 없습니다'가 뜬다(v0.1~v0.3.1 시험판)
