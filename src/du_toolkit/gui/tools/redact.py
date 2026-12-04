@@ -6,8 +6,6 @@ from pathlib import Path
 from typing import Any
 
 import pymupdf
-from PySide6.QtCore import QPoint, QRect, QSize, Signal
-from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
@@ -15,60 +13,13 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPlainTextEdit,
     QPushButton,
-    QRubberBand,
     QVBoxLayout,
 )
 
 from du_toolkit.core.page_numbers import target_pages
 from du_toolkit.core.redact import Box, apply_page, clean_terms, count_marks, mark_page, redact_pdf
-from du_toolkit.gui.preview import PagePreview
+from du_toolkit.gui.preview import BoxPreview
 from du_toolkit.gui.tools import OptionsPanel, Tool
-
-
-class BoxPreview(PagePreview):
-    """끌어서 상자를 그리면 쪽 비율(0~1) 상자를 알린다."""
-
-    boxed = Signal(tuple)
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.band = QRubberBand(QRubberBand.Shape.Rectangle, self)
-        self.origin: QPoint | None = None
-
-    def page_area(self) -> QRect | None:
-        """위젯 안에서 쪽 그림이 그려진 자리(가운데 맞춤)."""
-        pm = self.pixmap()
-        if pm is None or pm.isNull():
-            return None
-        return QRect(QPoint((self.width() - pm.width()) // 2, (self.height() - pm.height()) // 2), pm.size())
-
-    def mousePressEvent(self, e: QMouseEvent) -> None:
-        area = self.page_area()
-        if area is not None and area.contains(e.position().toPoint()):
-            self.origin = e.position().toPoint()
-            self.band.setGeometry(QRect(self.origin, QSize()))
-            self.band.show()
-
-    def mouseMoveEvent(self, e: QMouseEvent) -> None:
-        if self.origin is not None:
-            self.band.setGeometry(QRect(self.origin, e.position().toPoint()).normalized())
-
-    def mouseReleaseEvent(self, e: QMouseEvent) -> None:
-        area = self.page_area()
-        if self.origin is None or area is None:
-            return
-        rect = QRect(self.origin, e.position().toPoint()).normalized().intersected(area)
-        self.origin = None
-        self.band.hide()
-        if rect.width() < 3 or rect.height() < 3:  # 클릭만 한 것은 무시
-            return
-        w, h = area.width(), area.height()
-        self.boxed.emit((
-            (rect.left() - area.left()) / w,
-            (rect.top() - area.top()) / h,
-            (rect.right() + 1 - area.left()) / w,
-            (rect.bottom() + 1 - area.top()) / h,
-        ))  # fmt: skip
 
 
 class RedactPanel(OptionsPanel):

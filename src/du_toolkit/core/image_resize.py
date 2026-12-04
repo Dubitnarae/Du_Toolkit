@@ -9,7 +9,7 @@ from typing import Any
 from PIL import Image
 
 from du_toolkit.core.common import Progress, ToolkitError, check_cancel
-from du_toolkit.core.image_common import FORMATS, open_image, save_image, source_format
+from du_toolkit.core.image_common import FORMATS, open_image, save_image, save_like
 
 
 def new_size(size: tuple[int, int], opts: dict[str, Any]) -> tuple[int, int]:
@@ -38,10 +38,7 @@ def resize_image(
     check_cancel(cancel)
     im = open_image(src)
     size = new_size(im.size, opts)
-    out = im.resize(size, Image.Resampling.LANCZOS)
-    out.info = im.info
-    out.getexif().update(im.getexif())
-    path = save_image(out, src, "크기조절", out_dir, source_format(src, im))  # resize 결과는 원본 형식을 잃어 원본에서
+    path = save_like(im.resize(size, Image.Resampling.LANCZOS), im, src, "크기조절", out_dir)
     if progress:
         progress(1, 1)
     return path

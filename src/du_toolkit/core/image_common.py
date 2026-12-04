@@ -91,3 +91,10 @@ def save_image(
     except PermissionError:
         raise FileLockedError() from None
     return out
+
+
+def save_like(im: Image.Image, orig: Image.Image, src: Path, task: str, out_dir: Path | None = None) -> Path:
+    """편집한 그림을 원본(orig)의 형식·EXIF·색 프로필 그대로 저장한다(편집하면 그 정보가 빠진다)."""
+    im.info = orig.info
+    im.getexif().update(orig.getexif())
+    return save_image(im, src, task, out_dir, source_format(src, orig))
