@@ -54,6 +54,13 @@ def test_worker_continues_after_failure(qtbot, plain_pdf, tmp_path):
     assert [(n, ok) for n, ok, _ in win._results] == [("bad.pdf", False), ("plain.pdf", True)]
     assert (tmp_path / "plain_복사.pdf").exists()
     assert win.progress.value() == win.progress.maximum()
+    assert win.last_output == tmp_path / "plain_복사.pdf" and win.open_btn.isEnabled() and win.folder_btn.isEnabled()
+
+
+def test_result_buttons_off_before_run(qtbot):
+    win = MainWindow(tools=[COPY_TOOL])
+    qtbot.addWidget(win)
+    assert not win.open_btn.isEnabled() and not win.folder_btn.isEnabled()
 
 
 def test_open_args_selects_tool_and_adds_files(qtbot, plain_pdf, tmp_path):

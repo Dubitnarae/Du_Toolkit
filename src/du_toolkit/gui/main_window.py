@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -142,11 +143,20 @@ class MainWindow(QMainWindow):
         self.cancel_btn = QPushButton("취소")
         self.run_btn.clicked.connect(self.start)
         self.cancel_btn.clicked.connect(self.cancel)
+        self.open_btn = QPushButton("결과 열기")
+        self.folder_btn = QPushButton("폴더 열기")
+        self.open_btn.setToolTip("마지막으로 만든 결과 파일을 엽니다.")
+        self.folder_btn.setToolTip("마지막으로 만든 결과가 있는 폴더를 열고 그 파일을 골라 둡니다.")
+        self.open_btn.clicked.connect(self.open_result)
+        self.folder_btn.clicked.connect(self.open_result_folder)
+        self.last_output: Path | None = None
         self.progress = QProgressBar()
         run_row = QHBoxLayout()
         run_row.addWidget(self.progress, 1)
         run_row.addWidget(self.run_btn)
         run_row.addWidget(self.cancel_btn)
+        run_row.addWidget(self.open_btn)
+        run_row.addWidget(self.folder_btn)
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
@@ -358,6 +368,8 @@ class MainWindow(QMainWindow):
 
     def _on_file_done(self, name: str, ok: bool, detail: str) -> None:
         self._results.append((name, ok, detail))
+        if ok:
+            self.last_output = Path(detail)
         self.log.appendPlainText(f"{'성공' if ok else '실패'}  {name}  →  {detail}")
 
     def _on_finished(self) -> None:
@@ -369,8 +381,21 @@ class MainWindow(QMainWindow):
     def _set_running(self, running: bool) -> None:
         self.run_btn.setEnabled(not running and self.tool is not None)
         self.cancel_btn.setEnabled(running)
+        has_result = not running and self.last_output is not None and self.last_output.exists()
+        self.open_btn.setEnabled(has_result)
+        self.folder_btn.setEnabled(has_result)
         self.tool_list.setEnabled(not running)
         self.tabs.setEnabled(not running)
+
+    def open_result(self) -> None:
+        """마지막 결과 파일(또는 폴더)을 연결된 프로그램으로 연다."""
+        if self.last_output is not None:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.last_output)))
+
+    def open_result_folder(self) -> None:
+        """탐색기에서 마지막 결과를 골라 둔 채로 연다."""
+        if self.last_output is not None:
+            subprocess.Popen(["explorer", f"/select,{self.last_output}"])
 
     # ---- 정보 ----
     def about_text(self) -> str:
