@@ -81,3 +81,13 @@ def test_meme_file_and_panels(qtbot, photo_png):
         assert o.mode == "RGBA"  # 투명 유지
     win.select_tool("이미지 워터마크")
     qtbot.waitUntil(lambda: win.panel.preview.pixmap() is not None and not win.panel.preview.pixmap().isNull(), timeout=5000)
+
+
+def test_preview_decodes_off_ui_thread(qtbot, photo_png):
+    from du_toolkit.gui.image_preview import ImagePreview
+
+    preview = ImagePreview()
+    qtbot.addWidget(preview)
+    preview.set_source(photo_png)
+    qtbot.waitUntil(lambda: preview.text() == "이미지를 여는 중…", timeout=3000)  # 화면은 먼저 안내만
+    qtbot.waitUntil(lambda: preview.image is not None, timeout=5000)

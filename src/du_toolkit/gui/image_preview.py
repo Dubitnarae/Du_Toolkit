@@ -26,16 +26,34 @@ class ImagePreview(BoxPreview):
         self.setText("이미지를 넣으면 미리보기가 나옵니다.")
         self.draw = lambda im, scale: im  # type: ignore[assignment]
         self._thumb: tuple[Path, Image.Image, float] | None = None
+        self._loading: Path | None = None
 
     def thumb(self, path: Path) -> tuple[Image.Image, float]:
         """미리보기 크기 축소본과 배율(한 번 만들어 둔다)."""
-        # shortcut: 원본 디코딩을 화면 스레드에서 한다(큰 HEIC은 잠깐 멈춤), 느리다는 말이 나오면 스레드로
         if self._thumb is None or self._thumb[0] != path:
-            im = open_image(path)
-            scale = min(1.0, SIZE / max(im.size))
-            small = im.convert("RGBA").resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))))
-            self._thumb = (path, small, scale)
+            self._thumb = (path, *_make_thumb(path))
         return self._thumb[1].copy(), self._thumb[2]
+
+    def _load(self, path: Path) -> None:
+        """원본 디코딩(큰 HEIC은 몇 초)을 화면 뒤에서 하고, 끝나면 다시 그린다."""
+        if self._loading == path:
+            return
+        self._loading = path
+        self.show_image(None, "이미지를 여는 중…")
+        job = PathJob(path, _make_thumb)
+        job.done.connect(self._on_loaded)
+        job.start()
+
+    def _on_loaded(self, path: str, result: Any, error: str) -> None:
+        self._loading = None
+        if self.source is None or str(self.source) != path:  # 그사이 다른 그림으로 바뀜
+            if self.source is not None:
+                self._render()
+            return
+        if error:
+            return self.show_image(None, error)
+        self._thumb = (self.source, *result)
+        self._render()
 
     def _render(self) -> None:
         self.serial += 1
@@ -43,6 +61,8 @@ class ImagePreview(BoxPreview):
             self.show_image(None, "이미지를 넣으면 미리보기가 나옵니다.")
             self.noted.emit("")
             return
+        if self._thumb is None or self._thumb[0] != self.source:
+            return self._load(self.source)
         try:
             out = self.draw(*self.thumb(self.source)).convert("RGBA")
         except ToolkitError as e:
@@ -51,6 +71,13 @@ class ImagePreview(BoxPreview):
             return self.show_image(None, f"미리보기를 그리지 못했습니다: {e}")
         img = QImage(out.tobytes(), out.width, out.height, out.width * 4, QImage.Format.Format_RGBA8888).copy()
         self.show_image(img)
+
+
+def _make_thumb(path: Path) -> tuple[Image.Image, float]:
+    """원본을 열어 미리보기 크기 축소본과 배율을 만든다."""
+    im = open_image(path)
+    scale = min(1.0, SIZE / max(im.size))
+    return im.convert("RGBA").resize((max(1, round(im.width * scale)), max(1, round(im.height * scale)))), scale
 
 
 _alive: set[QThread] = set()  # 패널이 먼저 지워져도 스레드가 끝날 때까지 살아 있게
