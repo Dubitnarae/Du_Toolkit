@@ -1,5 +1,17 @@
 # 개발 로그
 
+## 2026-12-18 — 문서 사진 펴기 → v2.5
+
+한 일
+- F core/doc_scan.py: 1000px로 줄여 Canny→윤곽→네 꼭짓점(넓이 20% 이상·볼록) → 원근 펴기, 가장자리 0.5% 잘라 바닥색 줄 없앰, 흑백은 adaptiveThreshold. PDF는 긴 쪽이 A4가 되게 resolution 지정
+- opencv-python-headless(Apache-2.0) 추가, 동영상용 FFmpeg DLL(41MB)은 spec DROP. zip 105MB → 136MB
+- 테스트가 드물게(약 1/6) `Fatal Python error: Aborted`로 죽던 문제: 늘 test_single_instance::test_send_reaches_receiver 에서. pytest-qt Qt 로그 가로채기를 끄니(--no-qt-log) 10번 연속 통과 → pyproject addopts. 실제 프로그램엔 메시지 처리기가 없음
+- 덤으로 QThread finished 받은 뒤 wait() 하고 놓기(작업·미리보기·썸네일)
+
+남은 문제
+- 실제 휴대폰 문서 사진으로 확인 대기(바닥과 종이 색이 비슷하면 못 찾음 → 안내 문구)
+- 모서리를 손으로 옮기는 기능은 없음
+
 ## 2026-12-18 — 표 → Excel, PDF 비교 → v2.4
 
 한 일
