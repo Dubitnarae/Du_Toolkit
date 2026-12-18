@@ -42,7 +42,8 @@ class ThumbLoader(QThread):
         self.path = path
         self.stop = threading.Event()
         _alive.add(self)
-        self.finished.connect(lambda: _alive.discard(self))
+        # finished 신호는 스레드가 아직 끝나는 중에 올 수 있다: 다 끝난 뒤 놓아야 Qt가 프로그램을 강제 종료하지 않음
+        self.finished.connect(lambda: (self.wait(), _alive.discard(self)))
         QCoreApplication.instance().aboutToQuit.connect(self.halt)
 
     def halt(self) -> None:

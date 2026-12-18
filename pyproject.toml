@@ -32,3 +32,5 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# pytest-qt 가 Qt 경고를 가로채는 처리기가 Qt 내부 스레드에서 불리면 드물게 프로세스가 죽음(Fatal: Aborted, 2026-12-18)
+addopts = "--no-qt-log"

@@ -92,7 +92,8 @@ class PathJob(QThread):
         super().__init__()
         self.path, self.fn = path, fn
         _alive.add(self)
-        self.finished.connect(lambda: _alive.discard(self))
+        # finished 신호는 스레드가 아직 끝나는 중에 올 수 있다: 다 끝난 뒤 놓아야 Qt가 프로그램을 강제 종료하지 않음
+        self.finished.connect(lambda: (self.wait(), _alive.discard(self)))
         QCoreApplication.instance().aboutToQuit.connect(self.wait)  # 끝날 때 도는 스레드를 두고 나가지 않게
 
     def run(self) -> None:

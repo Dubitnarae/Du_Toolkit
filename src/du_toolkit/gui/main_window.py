@@ -377,6 +377,8 @@ class MainWindow(QMainWindow):
     def _on_finished(self) -> None:
         ok = sum(1 for r in self._results if r[1])
         self.log.appendPlainText(f"── 끝: 성공 {ok}개, 실패 {len(self._results) - ok}개\n")
+        if self.worker is not None:
+            self.worker.wait()  # 스레드가 다 끝난 뒤 놓는다(끝나는 중에 지우면 Qt가 강제 종료)
         self.worker = None
         self._set_running(False)
 
