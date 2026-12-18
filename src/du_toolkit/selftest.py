@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 29  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 30  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -199,6 +199,21 @@ def run() -> int:
             mark = {"kind": "텍스트", "text": "대외비", "image": "", "color": "회색", "size": 30, "opacity": 40,
                     "angle": 0, "position": "바둑판"}
             checks.append(("이미지 워터마크", lambda: image_ok(lambda: watermark_image(photo, mark))))
+
+            def scan_ok() -> bool:
+                # OpenCV(cv2.pyd)가 exe에 들어갔는지: 어두운 바닥 위 기울어진 흰 종이를 펴 본다
+                from PIL import ImageDraw
+
+                from du_toolkit.core.doc_scan import scan_photo
+
+                shot = d / "종이 사진.png"
+                im = Image.new("RGB", (600, 600), (50, 50, 50))
+                ImageDraw.Draw(im).polygon([(150, 80), (480, 110), (520, 520), (100, 490)], fill=(240, 240, 240))
+                im.save(shot)
+                with pymupdf.open(scan_photo(shot, "흑백(스캔처럼)")) as x:
+                    return x.page_count == 1 and x[0].rect.height > 800  # 긴 쪽이 A4
+
+            checks.append(("문서 사진 펴기", scan_ok))
             def ai_ok() -> bool:
                 # onnxruntime DLL이 exe에 들어갔는지. 모델은 처음 쓸 때 받으므로, 이 PC에 받아 둔 것만 실제로 돌린다
                 import onnxruntime

@@ -61,7 +61,8 @@ a = Analysis(
 # 딸려 들어오지만 쓰지 않는 파일(약 100MB): pymupdf 레이아웃 분석 모델·개발용 파일, 소프트웨어 OpenGL,
 # 가상 키보드·PDF 이미지 플러그인과 그것이 끌고 오는 Qt Quick/Qml/Pdf. 빠지면 안 되는 것은 --selftest가 잡는다.
 DROP = ("pymupdf/layout/", "pymupdf/mupdf-devel/", "opengl32sw", "qtvirtualkeyboard", "imageformats/qpdf",
-        "qt6pdf", "qt6quick", "qt6qml", "qt6virtualkeyboard")
+        "qt6pdf", "qt6quick", "qt6qml", "qt6virtualkeyboard",
+        "opencv_videoio_ffmpeg")  # OpenCV 동영상용 FFmpeg(41MB) — 문서 사진 펴기는 안 씀
 
 
 def keep(entries):

@@ -47,6 +47,7 @@ LIBRARIES = (
     ("Pillow", "MIT-CMU"),
     ("onnxruntime", "MIT"),
     ("openpyxl", "MIT"),
+    ("OpenCV (opencv-python-headless)", "Apache-2.0"),
     ("AI 모델(처음 쓸 때 받음): YuNet 얼굴 찾기", "MIT"),
     ("AI 모델: ISNet 배경 제거(DIS)", "Apache-2.0"),
     ("AI 모델: Real-ESRGAN general x4v3", "BSD-3-Clause"),
