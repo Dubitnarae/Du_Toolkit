@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QCoreApplication, QThread, Signal
 from PySide6.QtGui import QImage
 
 from du_toolkit.core.common import ToolkitError
@@ -93,6 +93,7 @@ class PathJob(QThread):
         self.path, self.fn = path, fn
         _alive.add(self)
         self.finished.connect(lambda: _alive.discard(self))
+        QCoreApplication.instance().aboutToQuit.connect(self.wait)  # 끝날 때 도는 스레드를 두고 나가지 않게
 
     def run(self) -> None:
         try:

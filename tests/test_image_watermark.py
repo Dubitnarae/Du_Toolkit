@@ -88,6 +88,7 @@ def test_preview_decodes_off_ui_thread(qtbot, photo_png):
 
     preview = ImagePreview()
     qtbot.addWidget(preview)
-    preview.set_source(photo_png)
-    qtbot.waitUntil(lambda: preview.text() == "이미지를 여는 중…", timeout=3000)  # 화면은 먼저 안내만
+    preview.source = photo_png
+    preview._render()
+    assert preview.text() == "이미지를 여는 중…"  # 화면은 바로 돌아오고 안내만
     qtbot.waitUntil(lambda: preview.image is not None, timeout=5000)
