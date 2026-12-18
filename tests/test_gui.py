@@ -41,6 +41,19 @@ def test_file_list_filters_and_moves(qtbot, plain_pdf, korean_pdf, tmp_path):
     assert win.files.paths() == [korean_pdf, plain_pdf]
 
 
+def test_file_list_expands_folders(qtbot, plain_pdf, tmp_path):
+    win = MainWindow(tools=[COPY_TOOL])
+    qtbot.addWidget(win)
+    win.select_tool("복사")
+    sub = tmp_path / "자료 폴더" / "하위"
+    sub.mkdir(parents=True)
+    (tmp_path / "자료 폴더" / "b.pdf").write_bytes(plain_pdf.read_bytes())
+    (sub / "a.pdf").write_bytes(plain_pdf.read_bytes())
+    (sub / "memo.txt").write_text("x")
+    assert win.files.add_paths([tmp_path / "자료 폴더"]) == 2
+    assert [p.name for p in win.files.paths()] == ["b.pdf", "a.pdf"]
+
+
 def test_worker_continues_after_failure(qtbot, plain_pdf, tmp_path):
     bad = tmp_path / "bad.pdf"
     shutil.copy(plain_pdf, bad)

@@ -48,6 +48,15 @@ class _DropList(QListWidget):
             super().dropEvent(e)
 
 
+def _expand(paths) -> list[Path]:
+    """폴더는 안의 파일(하위 폴더 포함, 이름순)로 펼친다."""
+    out: list[Path] = []
+    for p in map(Path, paths):
+        # shortcut: 아주 큰 폴더(드라이브 통째)는 펼치는 동안 창이 멈춤, 그런 일이 생기면 스레드로
+        out.extend(sorted(q for q in p.rglob("*") if q.is_file()) if p.is_dir() else [p])
+    return out
+
+
 class FileList(QWidget):
     """처리할 파일 목록. 받는 확장자는 도구마다 set_extensions()로 바꾼다."""
 
@@ -60,6 +69,7 @@ class FileList(QWidget):
         buttons = QVBoxLayout()
         for text, slot in (
             ("추가…", self._browse),
+            ("폴더 추가…", self._browse_folder),
             ("제거", self.remove_selected),
             ("위로", lambda: self.move_selected(-1)),
             ("아래로", lambda: self.move_selected(1)),
@@ -80,11 +90,10 @@ class FileList(QWidget):
         self.extensions = extensions
 
     def add_paths(self, paths) -> int:
-        """파일을 목록에 넣는다. 확장자가 안 맞거나 이미 있는 파일은 빼고, 넣은 개수를 돌려준다."""
+        """파일을 목록에 넣는다(폴더는 하위 폴더까지 펼침). 확장자가 안 맞거나 이미 있는 파일은 빼고, 넣은 개수를 돌려준다."""
         have = set(self.paths())
         added = 0
-        for p in paths:
-            p = Path(p)
+        for p in _expand(paths):
             if not p.is_file() or p in have:
                 continue
             if self.extensions and p.suffix.lower() not in self.extensions:
@@ -115,6 +124,11 @@ class FileList(QWidget):
         for r in rows:
             self.list.insertItem(r + step, self.list.takeItem(r))
             self.list.item(r + step).setSelected(True)
+
+    def _browse_folder(self) -> None:
+        folder = QFileDialog.getExistingDirectory(self, "폴더 추가(하위 폴더 포함)")
+        if folder:
+            self.add_paths([folder])
 
     def _browse(self) -> None:
         pattern = " ".join(f"*{e}" for e in self.extensions) or "*"
