@@ -37,7 +37,27 @@ def fake(monkeypatch):
     monkeypatch.setattr(office, "available_programs", lambda: dict.fromkeys(office.PROG_IDS, True))
     monkeypatch.setattr(office, "hwp_module_path", lambda: office.Path("모듈.dll"))
     monkeypatch.setattr(office, "_dispatch", lambda progid: FakeCom(log, fail, count=state["count"]))
+    monkeypatch.setattr(office, "_pids", lambda exe: set())
     return log, fail, state
+
+
+@pytest.fixture
+def hang(fake, monkeypatch):
+    """변환이 멈추는 상황: 새 프로세스 99번이 생기고, 그것을 끌 때까지 저장 호출이 멈춘다."""
+    killed = office.threading.Event()
+    calls = iter([{1}, {1, 99}])
+    monkeypatch.setattr(office, "_pids", lambda exe: next(calls))
+    monkeypatch.setattr(office, "_kill", lambda pid: killed.set() if pid == 99 else pytest.fail("남의 프로세스"))
+    orig_call = FakeCom.__call__
+
+    def call(self, *args, **kwargs):
+        if self._name.endswith("ExportAsFixedFormat"):
+            assert killed.wait(5), "끄지 않음"
+            raise RuntimeError("RPC 서버를 사용할 수 없습니다")
+        return orig_call(self, *args, **kwargs)
+
+    monkeypatch.setattr(FakeCom, "__call__", call)
+    return killed
 
 
 @pytest.mark.parametrize("name", ["보고서 초안.docx", "옛문서.doc", "표.xlsx", "발표.pptx", "공문.hwp", "공문.hwpx"])
@@ -135,3 +155,37 @@ def test_panel_opens(qtbot):
     qtbot.addWidget(panel)
     assert "Word" in panel.status.text() and "한글" in panel.status.text()
     assert panel.options()["sheets"] in ("all", "active")
+
+
+def test_timeout_kills_only_our_process(hang, monkeypatch, tmp_path):
+    monkeypatch.setattr(office, "TIMEOUT_SEC", 0.2)
+    src = tmp_path / "큰 문서.docx"
+    src.write_bytes(b"x")
+    with pytest.raises(ToolkitError, match="끝나지 않아 멈췄습니다"):
+        office.office_to_pdf(src)
+    assert hang.is_set() and not list(tmp_path.glob("*.pdf"))
+
+
+def test_cancel_kills_conversion(hang, tmp_path):
+    from du_toolkit.core.common import CancelledError
+
+    cancel = office.threading.Event()
+    office.threading.Timer(0.2, cancel.set).start()
+    src = tmp_path / "a.xlsx"
+    src.write_bytes(b"x")
+    with pytest.raises(CancelledError):
+        office.office_to_pdf(src, cancel=cancel)
+
+
+def test_powerpoint_gets_wrong_password(fake, monkeypatch, tmp_path):
+    seen = []
+    orig = FakeCom.__call__
+    monkeypatch.setattr(FakeCom, "__call__", lambda self, *a, **k: (seen.append(k.get("FileName")), orig(self, *a, **k))[1])
+    src = tmp_path / "암호.pptx"
+    src.write_bytes(b"x")
+    office.office_to_pdf(src)
+    assert f"{src}::{office.WRONG_PASSWORD}::" in seen
+
+
+def test_pids_reads_tasklist():
+    assert office._pids("du_toolkit_없는_프로그램.exe") == set()

@@ -48,7 +48,8 @@ class OfficePanel(OptionsPanel):
         row.addWidget(self.active_sheet)
         row.addStretch(1)
         box.addLayout(row)
-        note = QLabel("파일마다 해당 프로그램을 몰래 띄웠다 닫으므로 한 개에 몇 초 걸립니다. 열어 둔 창은 건드리지 않습니다.")
+        note = QLabel("파일마다 해당 프로그램을 몰래 띄웠다 닫으므로 한 개에 몇 초 걸립니다. 열어 둔 창은 건드리지 않습니다. "
+            "한 파일이 5분을 넘기거나 취소를 누르면 이번에 띄운 프로그램을 끝냅니다.")
         note.setWordWrap(True)
         box.addWidget(note)
 
