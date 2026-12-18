@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 28  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 29  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -153,6 +153,18 @@ def run() -> int:
                 return n == 1 and load_workbook(out).active["B2"].value == "칸11"
 
             checks.append(("표 → Excel", tables_ok))
+
+            def compare_ok() -> bool:
+                from du_toolkit.core.compare import compare_pdfs
+
+                v2 = d / "견적서 v2.pdf"
+                with pymupdf.open(src) as x:
+                    x[0].insert_text((72, 120), "추가 문장", fontname="korea", fontsize=12)
+                    x.save(v2)
+                out, n = compare_pdfs([src, v2])
+                return n == 1 and "새 판" in page_text(out, 0)
+
+            checks.append(("PDF 비교", compare_ok))
 
             # 이미지 탭: Pillow·pillow-heif DLL이 빠지면 여기서 실패한다
             import os
