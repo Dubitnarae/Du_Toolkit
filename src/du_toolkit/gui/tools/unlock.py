@@ -36,4 +36,4 @@ def _run(path, out_dir, options, progress, cancel):
     return unlock_pdf(path, options["password"], out_dir, progress, cancel)
 
 
-TOOL = Tool(name="암호 해제", category="보안", extensions=(".pdf",), run=_run, make_panel=UnlockPanel, order=10)
+TOOL = Tool(name="암호 해제", category="보안", extensions=(".pdf",), run=_run, make_panel=UnlockPanel, order=10, batch=False)

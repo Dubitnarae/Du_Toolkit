@@ -137,4 +137,4 @@ def _run(path, out_dir, options, progress, cancel):
 
 
 TOOL = Tool(name="얼굴 흐림", category="AI", extensions=IMAGE_IN, run=_run,
-            make_panel=FaceBlurPanel, order=80, group="이미지")
+            make_panel=FaceBlurPanel, order=80, group="이미지", batch=False)

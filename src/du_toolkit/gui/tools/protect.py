@@ -43,4 +43,4 @@ def _run(path, out_dir, options, progress, cancel):
     return protect_pdf(path, options["open"], options["owner"], out_dir, progress, cancel)
 
 
-TOOL = Tool(name="암호 설정", category="보안", extensions=(".pdf",), run=_run, make_panel=ProtectPanel, order=15)
+TOOL = Tool(name="암호 설정", category="보안", extensions=(".pdf",), run=_run, make_panel=ProtectPanel, order=15, batch=False)

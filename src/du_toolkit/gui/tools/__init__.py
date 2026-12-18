@@ -38,6 +38,7 @@ class Tool:
     per_file: bool = True
     order: int = 100
     group: str = "PDF"  # 메인 창 탭 이름
+    batch: bool = True  # 작업 묶음에 넣을 수 있는지(비밀번호·파일마다 직접 고르는 값이 있으면 False)
 
 
 def all_tools() -> list[Tool]:
@@ -50,7 +51,7 @@ def all_tools() -> list[Tool]:
     return sorted(tools, key=lambda t: (t.order, t.name))
 
 
-GROUPS = ("PDF", "이미지")  # 탭 순서
+GROUPS = ("PDF", "이미지", "묶음")  # 탭 순서
 
 
 def group_order(tools: list[Tool]) -> list[str]:

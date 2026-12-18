@@ -102,4 +102,4 @@ def _run(path, out_dir, options, progress, cancel):
     return f"{out}  ({total}곳 지움){warn}"
 
 
-TOOL = Tool(name="가리기", category="보안", extensions=(".pdf",), run=_run, make_panel=RedactPanel, order=19)
+TOOL = Tool(name="가리기", category="보안", extensions=(".pdf",), run=_run, make_panel=RedactPanel, order=19, batch=False)
