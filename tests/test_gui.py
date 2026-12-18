@@ -97,3 +97,11 @@ def test_tabs_split_tools_and_follow_selection(qtbot, tmp_path):
     png.write_bytes(b"x")
     win2.open_args([str(png)])  # 도구 없이 이미지 → 이미지 탭
     assert win2.current_group() == "이미지"
+
+
+def test_last_output_strips_note(qtbot, tmp_path):
+    win = MainWindow(tools=[COPY_TOOL])
+    qtbot.addWidget(win)
+    win._results = []
+    win._on_file_done("a.pdf", True, f"{tmp_path / 'a_압축.pdf'}  (1 MB → 0.5 MB, 50% 감소)")
+    assert win.last_output == tmp_path / "a_압축.pdf"

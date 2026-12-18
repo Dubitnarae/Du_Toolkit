@@ -369,7 +369,7 @@ class MainWindow(QMainWindow):
     def _on_file_done(self, name: str, ok: bool, detail: str) -> None:
         self._results.append((name, ok, detail))
         if ok:
-            self.last_output = Path(detail)
+            self.last_output = Path(detail.split("  (", 1)[0])  # 도구가 붙인 '  (설명)'은 뗀다
         self.log.appendPlainText(f"{'성공' if ok else '실패'}  {name}  →  {detail}")
 
     def _on_finished(self) -> None:
