@@ -9,7 +9,7 @@ from typing import Any
 from PIL import Image
 
 from du_toolkit.core.common import Progress, ToolkitError, check_cancel
-from du_toolkit.core.image_common import FORMATS, open_image, save_image, save_like
+from du_toolkit.core.image_common import FORMATS, edit_image, open_image, save_image
 
 
 def new_size(size: tuple[int, int], opts: dict[str, Any]) -> tuple[int, int]:
@@ -36,9 +36,7 @@ def resize_image(
 ) -> Path:
     """크기를 바꿔 '원본_크기조절'로 저장한다."""
     check_cancel(cancel)
-    im = open_image(src)
-    size = new_size(im.size, opts)
-    path = save_like(im.resize(size, Image.Resampling.LANCZOS), im, src, "크기조절", out_dir)
+    path = edit_image(src, lambda im: im.resize(new_size(im.size, opts), Image.Resampling.LANCZOS), "크기조절", out_dir)
     if progress:
         progress(1, 1)
     return path
@@ -51,7 +49,7 @@ def convert_image(
     progress: Progress | None = None,
     cancel: threading.Event | None = None,
 ) -> Path:
-    """다른 형식(JPG·PNG·WEBP·BMP·TIFF)으로 저장한다. 투명한 부분은 JPG·BMP에서 흰 배경."""
+    """다른 형식(JPG·PNG·WEBP·BMP·TIFF·GIF)으로 저장한다. 투명한 부분은 JPG·BMP에서 흰 배경, 움직이는 GIF는 첫 장."""
     check_cancel(cancel)
     if fmt not in FORMATS:
         raise ToolkitError(f"모르는 형식입니다: {fmt}")

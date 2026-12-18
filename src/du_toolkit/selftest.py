@@ -193,6 +193,15 @@ def run() -> int:
             from du_toolkit.core.image_transform import crop_image, rotate_image
 
             checks.append(("회전·뒤집기", lambda: image_ok(lambda: rotate_image(photo, "180°"))))
+
+            def gif_ok() -> bool:
+                gif = d / "움짤.gif"
+                Image.new("RGB", (40, 30), "red").save(gif, save_all=True, append_images=[Image.new("RGB", (40, 30), "blue")],
+                                                     duration=100, loop=0)
+                with Image.open(rotate_image(gif, "180°")) as g:
+                    return g.n_frames == 2
+
+            checks.append(("움직이는 GIF", gif_ok))
             checks.append(("이미지 자르기", lambda: image_ok(lambda: crop_image(photo, {"mode": "ratio", "ratio": "1:1"}))))
             from du_toolkit.core.image_watermark import meme_image, watermark_image
 

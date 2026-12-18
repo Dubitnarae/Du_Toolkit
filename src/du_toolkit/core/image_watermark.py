@@ -11,7 +11,7 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from du_toolkit.core.common import Progress, ToolkitError, check_cancel
-from du_toolkit.core.image_common import open_image, save_like
+from du_toolkit.core.image_common import edit_image, open_image
 from du_toolkit.core.watermark import COLORS, GAP
 
 POSITIONS = ("가운데", "오른쪽 아래", "왼쪽 아래", "오른쪽 위", "왼쪽 위", "바둑판")
@@ -106,8 +106,7 @@ def apply_meme(im: Image.Image, opts: dict[str, Any]) -> Image.Image:
 
 def _edit(src: Path, task: str, fn, opts, out_dir, progress, cancel) -> Path:
     check_cancel(cancel)
-    im = open_image(src)
-    path = save_like(fn(im, opts), im, src, task, out_dir)
+    path = edit_image(src, lambda im: fn(im, opts), task, out_dir)
     if progress:
         progress(1, 1)
     return path

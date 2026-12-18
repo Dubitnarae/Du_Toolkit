@@ -9,7 +9,7 @@ from typing import Any
 from PIL import Image
 
 from du_toolkit.core.common import Progress, ToolkitError, check_cancel
-from du_toolkit.core.image_common import open_image, save_like
+from du_toolkit.core.image_common import edit_image
 
 # 화면 이름 → Pillow 변환(None = 바로 세우기만: 여는 순간 EXIF 방향대로 세운다)
 TURNS = {
@@ -38,8 +38,7 @@ def rotate_image(
 ) -> Path:
     """돌리거나 뒤집어 '원본_회전'으로 저장한다."""
     check_cancel(cancel)
-    im = open_image(src)
-    path = save_like(turn(im, how), im, src, "회전", out_dir)
+    path = edit_image(src, lambda im: turn(im, how), "회전", out_dir)
     if progress:
         progress(1, 1)
     return path
@@ -77,8 +76,7 @@ def crop_image(
 ) -> Path:
     """잘라서 '원본_자르기'로 저장한다."""
     check_cancel(cancel)
-    im = open_image(src)
-    path = save_like(im.crop(crop_box(im.size, opts)), im, src, "자르기", out_dir)
+    path = edit_image(src, lambda im: im.crop(crop_box(im.size, opts)), "자르기", out_dir)
     if progress:
         progress(1, 1)
     return path

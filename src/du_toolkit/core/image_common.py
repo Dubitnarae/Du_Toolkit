@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps, ImageSequence, UnidentifiedImageError
 
 from du_toolkit.core.common import FileLockedError, ToolkitError, output_path
 
 # 이미지 탭 도구가 받는 확장자
-IMAGE_IN = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic", ".heif")
+IMAGE_IN = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".heic", ".heif", ".gif")
 # 저장 형식 이름 → (Pillow 형식, 확장자)
 FORMATS = {"JPG": ("JPEG", ".jpg"), "PNG": ("PNG", ".png"), "WEBP": ("WEBP", ".webp"),
-           "BMP": ("BMP", ".bmp"), "TIFF": ("TIFF", ".tif")}
+           "BMP": ("BMP", ".bmp"), "TIFF": ("TIFF", ".tif"), "GIF": ("GIF", ".gif")}
 JPG_QUALITY = 92  # 품질을 따로 안 정했을 때(편집 도구)
 
 _heif = False
@@ -88,6 +89,33 @@ def save_image(
     out = output_path(src, task, out_dir, ext)
     try:
         im.save(out, pil, **kw)
+    except PermissionError:
+        raise FileLockedError() from None
+    return out
+
+
+def edit_image(
+    src: Path, fn: Callable[[Image.Image], Image.Image], task: str, out_dir: Path | None = None, optimize: bool = False
+) -> Path:
+    """그림에 fn을 적용해 save_like로 저장한다. 움직이는 GIF면 프레임마다 적용해 움직임(시간·반복)을 살린다."""
+    try:
+        with Image.open(src) as anim:
+            animated = anim.format == "GIF" and getattr(anim, "is_animated", False)
+            if animated:
+                frames, durations = [], []
+                for frame in ImageSequence.Iterator(anim):  # Pillow가 프레임을 겹쳐 온전한 한 장으로 준다
+                    frames.append(fn(frame.convert("RGBA")))
+                    durations.append(frame.info.get("duration", 100))
+                loop = anim.info.get("loop", 0)
+    except (UnidentifiedImageError, OSError, ValueError):
+        animated = False  # HEIC·깨진 파일은 open_image가 열거나 알맞은 오류를 낸다
+    if not animated:
+        im = open_image(src)
+        return save_like(fn(im), im, src, task, out_dir)
+    out = output_path(src, task, out_dir, ".gif")
+    try:
+        frames[0].save(out, "GIF", save_all=True, append_images=frames[1:], duration=durations, loop=loop,
+                       disposal=2, optimize=optimize)
     except PermissionError:
         raise FileLockedError() from None
     return out

@@ -83,3 +83,44 @@ def test_rotate_panel_preview(qtbot, marked_png):
     qtbot.waitUntil(lambda: win.panel.preview.pixmap() is not None and not win.panel.preview.pixmap().isNull(), timeout=5000)
     pm = win.panel.preview.pixmap()
     assert pm.height() > pm.width()  # 세로로 돌아간 미리보기
+
+
+@pytest.fixture
+def anim_gif(tmp_path):
+    """3장짜리 움직이는 GIF(빨강·초록·파랑, 장마다 시간 다름)."""
+    from PIL import Image
+
+    frames = [Image.new("RGB", (60, 40), c) for c in ((255, 0, 0), (0, 255, 0), (0, 0, 255))]
+    path = tmp_path / "움짤.gif"
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=[100, 200, 300], loop=0)
+    return path
+
+
+def _frames(path):
+    from PIL import Image, ImageSequence
+
+    with Image.open(path) as im:
+        return [(f.size, f.convert("RGB").getpixel((5, 5)), f.info.get("duration")) for f in ImageSequence.Iterator(im)]
+
+
+def test_gif_keeps_animation(anim_gif):
+    from du_toolkit.core.image_resize import resize_image
+    from du_toolkit.core.image_watermark import meme_image
+
+    out = rotate_image(anim_gif, "오른쪽으로 90°")
+    assert [f[0] for f in _frames(out)] == [(40, 60)] * 3
+    assert [f[1] for f in _frames(out)] == [(255, 0, 0), (0, 255, 0), (0, 0, 255)]
+    assert [f[2] for f in _frames(out)] == [100, 200, 300]
+    assert [f[0] for f in _frames(crop_image(anim_gif, {"mode": "ratio", "ratio": "1:1"}))] == [(40, 40)] * 3
+    assert len(_frames(resize_image(anim_gif, {"mode": "%", "percent": 50}))) == 3
+    assert len(_frames(meme_image(anim_gif, {"top": "위", "bottom": "", "size": 20}))) == 3
+
+
+def test_gif_compress_keeps_frames_or_refuses(anim_gif):
+    from du_toolkit.core.image_compress import NotSmallerError, compress_image
+
+    try:
+        out = compress_image(anim_gif)
+    except NotSmallerError:
+        return  # 이미 작은 GIF면 저장 안 함(원래 규칙)
+    assert len(_frames(out)) == 3
