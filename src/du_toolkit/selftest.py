@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 27  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 28  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -134,6 +134,25 @@ def run() -> int:
                 return "한글 메모" in page_text(ebook_to_pdf(txt), 0)
 
             checks.append(("TXT→PDF", ebook_ok))
+
+            def tables_ok() -> bool:
+                from openpyxl import load_workbook
+
+                from du_toolkit.core.tables import tables_to_file
+
+                t = d / "표.pdf"
+                with pymupdf.open() as x:
+                    page = x.new_page()
+                    for r in range(3):
+                        for c in range(3):
+                            rect = pymupdf.Rect(72 + c * 100, 72 + r * 30, 172 + c * 100, 102 + r * 30)
+                            page.draw_rect(rect, color=(0, 0, 0))
+                            page.insert_text((rect.x0 + 5, rect.y1 - 9), f"칸{r}{c}", fontname="korea", fontsize=11)
+                    x.save(t)
+                out, n = tables_to_file(t)
+                return n == 1 and load_workbook(out).active["B2"].value == "칸11"
+
+            checks.append(("표 → Excel", tables_ok))
 
             # 이미지 탭: Pillow·pillow-heif DLL이 빠지면 여기서 실패한다
             import os
