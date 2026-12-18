@@ -19,6 +19,7 @@ class Worker(QThread):
 
     progress = Signal(int, int)  # 진행 칸, 전체 칸
     file_done = Signal(str, bool, str)  # 대상 이름, 성공 여부, 결과 경로 또는 실패 사유
+    status = Signal(str)  # 진행 막대 옆 글(도구가 unit 을 정했을 때)
 
     def __init__(self, tool: Tool, files: list[Path], out_dir: Path | None, options: dict[str, Any]) -> None:
         super().__init__()
@@ -42,8 +43,10 @@ class Worker(QThread):
                 self.file_done.emit(label, False, CancelledError().args[0])
                 continue
 
-            def report(done: int, count: int, i: int = i) -> None:
+            def report(done: int, count: int, i: int = i, label: str = label) -> None:
                 self.progress.emit(i * _STEP + done * _STEP // max(count, 1), total)
+                if self.tool.unit:
+                    self.status.emit(f"{label}: {done}/{count}{self.tool.unit}")
 
             try:
                 out = self.tool.run(job, self.out_dir, self.options, report, self.cancel_event)

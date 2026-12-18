@@ -26,4 +26,4 @@ def _run(path, out_dir, options, progress, cancel):
     return f"{out}  ({pages}쪽 인식)"
 
 
-TOOL = Tool(name="OCR (글자 인식)", category="변환", extensions=(".pdf",), run=_run, make_panel=OcrPanel, order=53)
+TOOL = Tool(name="OCR (글자 인식)", category="변환", extensions=(".pdf",), run=_run, make_panel=OcrPanel, order=53, unit="쪽")

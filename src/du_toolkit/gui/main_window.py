@@ -359,6 +359,8 @@ class MainWindow(QMainWindow):
         self.worker = Worker(self.tool, files, out, self.panel.options())
         self.worker.progress.connect(lambda done, total: (self.progress.setMaximum(total), self.progress.setValue(done)))
         self.worker.file_done.connect(self._on_file_done)
+        self.worker.status.connect(lambda text: self.progress.setFormat(f"%p%   {text}"))
+        self.progress.setFormat("%p%")
         self.worker.finished.connect(self._on_finished)
         self._set_running(True)
         self.worker.start()
@@ -379,6 +381,7 @@ class MainWindow(QMainWindow):
         self.log.appendPlainText(f"── 끝: 성공 {ok}개, 실패 {len(self._results) - ok}개\n")
         if self.worker is not None:
             self.worker.wait()  # 스레드가 다 끝난 뒤 놓는다(끝나는 중에 지우면 Qt가 강제 종료)
+        self.progress.setFormat("%p%")
         self.worker = None
         self._set_running(False)
 

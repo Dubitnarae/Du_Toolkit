@@ -38,6 +38,7 @@ class Tool:
     per_file: bool = True
     order: int = 100
     group: str = "PDF"  # 메인 창 탭 이름
+    unit: str = ""  # 진행 막대에 "3/12쪽"처럼 보일 단위(비우면 %만)
     batch: bool = True  # 작업 묶음에 넣을 수 있는지(비밀번호·파일마다 직접 고르는 값이 있으면 False)
 
 

@@ -49,6 +49,8 @@ def ocr_pdf(
         if not todo:
             raise NothingToOcrError("모든 쪽에 이미 글자가 있어 OCR할 쪽이 없습니다.")
         font = pymupdf.Font("korea")
+        if progress:
+            progress(0, len(todo))  # 첫 쪽이 끝나기 전에도 몇 쪽 할지 보이게
         for i, pno in enumerate(todo):
             check_cancel(cancel)
             page = doc[pno]

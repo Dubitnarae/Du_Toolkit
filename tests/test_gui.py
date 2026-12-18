@@ -118,3 +118,18 @@ def test_last_output_strips_note(qtbot, tmp_path):
     win._results = []
     win._on_file_done("a.pdf", True, f"{tmp_path / 'a_압축.pdf'}  (1 MB → 0.5 MB, 50% 감소)")
     assert win.last_output == tmp_path / "a_압축.pdf"
+
+
+def test_worker_reports_units(qtbot, plain_pdf, tmp_path):
+    from dataclasses import replace
+
+    from du_toolkit.gui.worker import Worker
+
+    worker = Worker(replace(COPY_TOOL, unit="쪽"), [plain_pdf], tmp_path, {})
+    seen = []
+    worker.status.connect(seen.append)
+    with qtbot.waitSignal(worker.finished, timeout=10000):
+        worker.start()
+    worker.wait()
+    qtbot.waitUntil(lambda: bool(seen), timeout=3000)
+    assert seen[-1] == "plain.pdf: 1/1쪽"
