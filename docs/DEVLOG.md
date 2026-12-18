@@ -1,5 +1,18 @@
 # 개발 로그
 
+## 2026-12-18 — 작업 묶음·폴더 넣기·움직이는 GIF·OCR 쪽 진행 → v2.6
+
+한 일
+- G gui/tools/batch.py: 세 번째 탭 '묶음'. 단계 추가 = 고른 도구의 옵션 패널을 대화상자로 띄워 options() 저장, QSettings batch/recipes 에 JSON. run_chain: 중간은 임시 폴더, 마지막만 저장 폴더(없으면 원본 폴더), 결과가 폴더인 도구는 마지막 단계만. Tool.batch=False: 암호 해제·암호 설정·가리기·얼굴 흐림(+ per_file=False 도구는 자동 제외)
+- 폴더 넣기: file_list._expand(rglob, 이름순), '폴더 추가…' 버튼
+- GIF: image_common.edit_image — 움직이는 GIF면 프레임마다 fn, duration·loop 유지(disposal=2). 크기·자르기·회전·워터마크·밈·압축이 씀, 형식 변환·AI·문서 펴기는 첫 장
+- Tool.unit + Worker.status → 진행 막대 '%p%   파일: 3/12쪽'(OCR)
+- 이 PC 설치본 v2.6.0 교체·selftest 성공. 2026-12-18 고도화 결정 항목 전부 끝
+
+남은 문제
+- 확인 대기: 작업 묶음 실제 화면(단계 추가 대화상자 크기), 폴더 통째 넣기 끌어 놓기(실제 마우스), 큰 폴더는 펼치는 동안 멈춤(shortcut)
+- GIF 압축은 다시 최적화만(색 수 줄이기 없음)이라 안 줄면 저장 안 함
+
 ## 2026-12-18 — 문서 사진 펴기 → v2.5
 
 한 일
