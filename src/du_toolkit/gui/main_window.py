@@ -153,6 +153,10 @@ class MainWindow(QMainWindow):
         self.folder_btn = QPushButton("폴더 열기")
         self.open_btn.setToolTip("마지막으로 만든 결과 파일을 엽니다.")
         self.folder_btn.setToolTip("마지막으로 만든 결과가 있는 폴더를 열고 그 파일을 골라 둡니다.")
+        self.copy_btn = QPushButton("결과 복사")
+        self.copy_btn.setToolTip("마지막으로 만든 Markdown(.md) 글을 클립보드로 복사합니다(AI 채팅에 붙여 넣기).")
+        self.copy_btn.clicked.connect(self.copy_result)
+        self.copy_btn.setVisible(False)
         self.open_btn.clicked.connect(self.open_result)
         self.folder_btn.clicked.connect(self.open_result_folder)
         self.last_output: Path | None = None
@@ -161,6 +165,7 @@ class MainWindow(QMainWindow):
         run_row.addWidget(self.progress, 1)
         run_row.addWidget(self.run_btn)
         run_row.addWidget(self.cancel_btn)
+        run_row.addWidget(self.copy_btn)
         run_row.addWidget(self.open_btn)
         run_row.addWidget(self.folder_btn)
 
@@ -395,6 +400,7 @@ class MainWindow(QMainWindow):
         has_result = not running and self.last_output is not None and self.last_output.exists()
         self.open_btn.setEnabled(has_result)
         self.folder_btn.setEnabled(has_result)
+        self.copy_btn.setVisible(has_result and self.last_output.suffix.lower() == ".md")
         self.tool_list.setEnabled(not running)
         self.tabs.setEnabled(not running)
 
@@ -402,6 +408,13 @@ class MainWindow(QMainWindow):
         """마지막 결과 파일(또는 폴더)을 연결된 프로그램으로 연다."""
         if self.last_output is not None:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.last_output)))
+
+    def copy_result(self) -> None:
+        """마지막 결과 Markdown 을 클립보드로 복사한다."""
+        if self.last_output is not None and self.last_output.suffix.lower() == ".md":
+            text = self.last_output.read_text(encoding="utf-8")
+            QApplication.clipboard().setText(text)
+            self.log.appendPlainText(f"클립보드에 복사했습니다({len(text):,}자): {self.last_output.name}")
 
     def open_result_folder(self) -> None:
         """탐색기에서 마지막 결과를 골라 둔 채로 연다."""

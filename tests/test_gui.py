@@ -133,3 +133,18 @@ def test_worker_reports_units(qtbot, plain_pdf, tmp_path):
     worker.wait()
     qtbot.waitUntil(lambda: bool(seen), timeout=3000)
     assert seen[-1] == "plain.pdf: 1/1쪽"
+
+
+def test_copy_markdown_result(qtbot, tmp_path):
+    from PySide6.QtWidgets import QApplication
+
+    win = MainWindow(tools=[COPY_TOOL])
+    qtbot.addWidget(win)
+    assert win.copy_btn.isHidden()
+    md = tmp_path / "결과_MD.md"
+    md.write_text("# 제목\n\n| 로트 | 판정 |\n", encoding="utf-8")
+    win.last_output = md
+    win._set_running(False)
+    assert not win.copy_btn.isHidden()
+    win.copy_result()
+    assert QApplication.clipboard().text() == md.read_text(encoding="utf-8")
