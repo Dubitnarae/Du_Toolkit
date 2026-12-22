@@ -1,0 +1,8 @@
+{
+  "name": "du-toolkit-kordoc",
+  "private": true,
+  "description": "문서 → Markdown 도구가 쓰는 kordoc(MIT). scripts/prepare_kordoc.ps1 이 동기화 폴더 밖에 설치한다.",
+  "dependencies": {
+    "kordoc": "4.26.3"
+  }
+}

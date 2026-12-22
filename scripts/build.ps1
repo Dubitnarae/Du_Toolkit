@@ -8,6 +8,9 @@ Set-Location (Split-Path $PSScriptRoot)
 $version = Select-String -Path pyproject.toml -Pattern '^version = "(.+)"' | ForEach-Object { $_.Matches[0].Groups[1].Value }
 Write-Host "버전 $version 빌드 시작"
 
+& .\scripts\prepare_kordoc.ps1   # 문서 → Markdown 용 node.exe + kordoc(동기화 폴더 밖)
+Set-Location (Split-Path $PSScriptRoot)
+
 uv run pytest -q
 if ($LASTEXITCODE -ne 0) { throw "테스트 실패 — 빌드 중단" }
 

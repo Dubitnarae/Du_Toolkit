@@ -53,6 +53,10 @@ LIBRARIES = (
     ("AI 모델: Real-ESRGAN general x4v3", "BSD-3-Clause"),
     ("pillow-heif (libheif·libde265 LGPL-3.0, x265 GPL-2.0+)", "BSD-3-Clause"),
     ("Tesseract 언어 데이터 (tessdata_fast kor·eng)", "Apache-2.0"),
+    ("kordoc (한글·PDF·Office → Markdown)", "MIT"),
+    ("Node.js (kordoc 실행, 인터넷 차단 모드)", "MIT"),
+    ("MarkItDown (PowerPoint·HTML·CSV → Markdown)", "MIT"),
+    ("python-pptx · magika", "MIT · Apache-2.0"),
 )
 
 

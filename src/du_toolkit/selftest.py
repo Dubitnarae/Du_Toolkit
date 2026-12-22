@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 31  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 32  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -134,6 +134,20 @@ def run() -> int:
                 return "한글 메모" in page_text(ebook_to_pdf(txt), 0)
 
             checks.append(("TXT→PDF", ebook_ok))
+
+            def markdown_ok() -> bool:
+                from du_toolkit.core.markdown import to_markdown
+
+                csv = d / "목록.csv"  # MarkItDown
+                csv.write_bytes("로트,D50\nM1-1218,23.4\n".encode("cp949"))
+                pdf = d / "표.pdf"  # kordoc(node.exe 가 들어 있는지)
+                with pymupdf.open() as x:
+                    x.new_page().insert_text((72, 72), "한글 문서 변환", fontname="korea", fontsize=12)
+                    x.save(pdf)
+                return ("M1-1218" in to_markdown(csv).read_text(encoding="utf-8")
+                        and "한글 문서 변환" in to_markdown(pdf).read_text(encoding="utf-8"))
+
+            checks.append(("문서→Markdown", markdown_ok))
 
             def tables_ok() -> bool:
                 from openpyxl import load_workbook

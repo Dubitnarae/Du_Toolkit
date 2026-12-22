@@ -4,12 +4,18 @@
 import tomllib
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_submodules, copy_metadata
+import os
+
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 ROOT = Path(SPECPATH).parent
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 NUMS = tuple(([int(n) for n in VERSION.split(".")] + [0, 0, 0, 0])[:4])
 ICON = str(ROOT / "src" / "du_toolkit" / "icon.ico")
+# 문서 → Markdown 용 node.exe + kordoc: scripts/prepare_kordoc.ps1 이 동기화 폴더 밖에 준비한다(build.ps1 이 먼저 부름)
+KORDOC = Path(os.environ["LOCALAPPDATA"]) / "Du_Toolkit_build" / "kordoc"
+if not (KORDOC / "node.exe").is_file():
+    raise SystemExit("kordoc 이 준비되지 않았습니다 — .\\scripts\\prepare_kordoc.ps1 먼저")
 
 version_file = ROOT / "build" / "version_info.txt"
 version_file.parent.mkdir(exist_ok=True)
@@ -49,7 +55,8 @@ a = Analysis(
     [str(ROOT / "src" / "du_toolkit" / "__main__.py")],
     pathex=[str(ROOT / "src")],
     binaries=[],
-    datas=copy_metadata("du-toolkit") + [(ICON, "du_toolkit"), (str(ROOT / "src" / "du_toolkit" / "tessdata"), "du_toolkit/tessdata")],  # 메타데이터 없으면 버전이 0.0.0
+    datas=copy_metadata("du-toolkit") + [(ICON, "du_toolkit"), (str(ROOT / "src" / "du_toolkit" / "tessdata"), "du_toolkit/tessdata"), (str(KORDOC), "du_toolkit/kordoc")]
+    + collect_data_files("magika") + collect_data_files("markitdown") + collect_data_files("pptx"),  # 메타데이터 없으면 버전이 0.0.0
     hiddenimports=collect_submodules("du_toolkit.gui.tools"),  # 도구는 실행 중에 폴더를 읽어 불러서 PyInstaller가 못 찾는다
     hookspath=[],
     hooksconfig={},

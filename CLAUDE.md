@@ -38,6 +38,8 @@ uv run pyinstaller packaging/du_toolkit.spec --noconfirm   # exe 빌드
   - `import pymupdf`로 쓴다. 옛 이름 `import fitz`는 쓰지 않는다.
 - Office·한글 → PDF(3단계): pywin32 COM 자동화
 - OCR: PyMuPDF 안의 Tesseract + `src/du_toolkit/tessdata`(tessdata_fast kor·eng, Apache-2.0, 커밋 87416418에서 받음). Tesseract 설치는 필요 없다
+- 문서 → Markdown(v2.7): 한글·PDF·Word·Excel 은 kordoc(MIT, Node.js), PowerPoint·HTML·CSV 는 MarkItDown(MIT). kordoc 버전은 `packaging/kordoc/package-lock.json`,
+  node.exe 버전·해시는 `scripts/prepare_kordoc.ps1` 에 고정. 설치는 동기화 폴더 밖 `%LOCALAPPDATA%\Du_Toolkit_build\kordoc`(node_modules 를 Du_App 에 만들지 않는다), exe 안에는 `du_toolkit\kordoc`
 - 테스트: pytest, pytest-qt / 빌드: PyInstaller(onedir)
 - 라이선스: 저장소 전체 AGPL-3.0(PyMuPDF가 AGPL). 새 의존성은 추가 전에 라이선스를 확인하고 나에게 먼저 물어본다.
 
@@ -93,6 +95,7 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - 비밀번호는 로그, 설정 파일, 오류 메시지, 테스트 출력 어디에도 남기지 않는다.
 - 네트워크 통신을 하지 않는다. 예외는 둘뿐: ① 자동 업데이트 — GitHub 릴리스 확인과 내려받기만 하고, PDF 내용이나 파일 정보는 절대 보내지 않는다(2026-12-02 결정).
   ② AI 모델 — 처음 쓸 때 이 저장소 릴리스 `models` 태그에서 모델 파일만 받고 코드에 고정한 SHA256으로 확인한다(`core/ai_common.py`, 2026-12-04 결정). 이미지는 절대 보내지 않는다. 모델은 `%LOCALAPPDATA%\Du_Toolkit\models`, 직접 넣어도 된다.
+- kordoc 은 `node --permission`(인터넷·쓰기·다른 프로그램 실행 막힘, 읽기는 kordoc 폴더와 원본만)과 `--ocr-mode off` 로 띄운다(켜면 HuggingFace 에서 OCR 모델을 받으려 함). MarkItDown 은 `convert_local`·`convert_stream`만 쓴다(URL 변환 금지).
 - `samples/`의 파일 내용을 저장소의 다른 곳에 복사하거나 테스트 데이터로 커밋하지 않는다.
 
 ### 스레드
@@ -152,4 +155,5 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - [x] 이름 Du_Toolkit → v2.0, PDF·이미지 탭 + 이미지 도구 7개 → v2.1 (2026-12-04)
 - [x] AI 이미지 도구 3개 → v2.2 (2026-12-04)
 - [x] 멈춤 막기·큰 HEIC 미리보기·결과 열기 → v2.3 (2026-12-18)
+- [x] 문서 → Markdown(kordoc + MarkItDown) → v2.7 (2026-12-22)
 - [x] 표 → Excel·PDF 비교 → v2.4, 문서 사진 펴기 → v2.5, 작업 묶음·폴더 넣기·움직이는 GIF·OCR 쪽 진행 → v2.6 (2026-12-18, 번역은 안 함)
