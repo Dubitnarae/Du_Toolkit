@@ -11,7 +11,7 @@ import tempfile
 import traceback
 from pathlib import Path
 
-EXPECTED_TOOLS = 33  # 도구를 늘리면 같이 올린다
+EXPECTED_TOOLS = 38  # 도구를 늘리면 같이 올린다
 
 
 def run() -> int:
@@ -148,6 +148,18 @@ def run() -> int:
                         and "한글 문서 변환" in to_markdown(pdf).read_text(encoding="utf-8"))
 
             checks.append(("문서→Markdown", markdown_ok))
+
+            def hangul_ok() -> bool:
+                from du_toolkit.core.hangul import lint_document, markdown_to_hwpx
+                from du_toolkit.core.markdown import convert
+
+                md = d / "보고.md"
+                md.write_text("# 한글 점검\n\n| 로트 | 판정 |\n|---|---|\n| M1 | 합격 |\n\n2026.12.22\n", encoding="utf-8")
+                hwpx, _ = markdown_to_hwpx(md)
+                _, errors, _ = lint_document(hwpx)
+                return "| M1 | 합격 |" in convert(hwpx) and errors >= 1
+
+            checks.append(("한글 문서 만들기·검사", hangul_ok))
 
             def tables_ok() -> bool:
                 from openpyxl import load_workbook

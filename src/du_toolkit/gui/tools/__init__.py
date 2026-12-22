@@ -52,7 +52,7 @@ def all_tools() -> list[Tool]:
     return sorted(tools, key=lambda t: (t.order, t.name))
 
 
-GROUPS = ("PDF", "이미지", "묶음")  # 탭 순서
+GROUPS = ("PDF", "이미지", "한글", "묶음")  # 탭 순서
 
 
 def group_order(tools: list[Tool]) -> list[str]:

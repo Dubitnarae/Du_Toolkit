@@ -39,7 +39,8 @@ uv run pyinstaller packaging/du_toolkit.spec --noconfirm   # exe 빌드
 - Office·한글 → PDF(3단계): pywin32 COM 자동화
 - OCR: PyMuPDF 안의 Tesseract + `src/du_toolkit/tessdata`(tessdata_fast kor·eng, Apache-2.0, 커밋 87416418에서 받음). Tesseract 설치는 필요 없다
 - 문서 → Markdown(v2.7): 한글·PDF·Word·Excel 은 kordoc(MIT, Node.js), PowerPoint·HTML·CSV 는 MarkItDown(MIT). kordoc 버전은 `packaging/kordoc/package-lock.json`,
-  node.exe 버전·해시는 `scripts/prepare_kordoc.ps1` 에 고정. 설치는 동기화 폴더 밖 `%LOCALAPPDATA%\Du_Toolkit_build\kordoc`(node_modules 를 Du_App 에 만들지 않는다), exe 안에는 `du_toolkit\kordoc`
+  node.exe 버전·해시는 `scripts/prepare_kordoc.ps1` 에 고정. kordoc 실행은 모두 `core/kordoc.py` 로. 한글 탭(v2.9, `core/hangul.py`)의
+  generate·to-hwpx·redact 는 파일 하나만 허락하면 실패해서 `sandbox()`(원본을 복사한 빈 임시 폴더만 읽기·쓰기 허락)에서 돌린다. 설치는 동기화 폴더 밖 `%LOCALAPPDATA%\Du_Toolkit_build\kordoc`(node_modules 를 Du_App 에 만들지 않는다), exe 안에는 `du_toolkit\kordoc`
 - 테스트: pytest, pytest-qt / 빌드: PyInstaller(onedir)
 - 라이선스: 저장소 전체 AGPL-3.0(PyMuPDF가 AGPL). 새 의존성은 추가 전에 라이선스를 확인하고 나에게 먼저 물어본다.
 
@@ -155,5 +156,5 @@ samples/             # 수동 테스트용 실제 업무 파일 (.gitignore, 커
 - [x] 이름 Du_Toolkit → v2.0, PDF·이미지 탭 + 이미지 도구 7개 → v2.1 (2026-12-04)
 - [x] AI 이미지 도구 3개 → v2.2 (2026-12-04)
 - [x] 멈춤 막기·큰 HEIC 미리보기·결과 열기 → v2.3 (2026-12-18)
-- [x] 문서 → Markdown(kordoc + MarkItDown) → v2.7 (2026-12-22)
+- [x] 문서 → Markdown(kordoc + MarkItDown) → v2.7, 자동 OCR·쪽 범위·합치기·결과 복사 → v2.8, [한글] 탭 5개 → v2.9 (2026-12-22)
 - [x] 표 → Excel·PDF 비교 → v2.4, 문서 사진 펴기 → v2.5, 작업 묶음·폴더 넣기·움직이는 GIF·OCR 쪽 진행 → v2.6 (2026-12-18, 번역은 안 함)
