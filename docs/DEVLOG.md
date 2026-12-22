@@ -1,5 +1,20 @@
 # 개발 로그
 
+## 2026-12-22 — 문서 → Markdown (v2.7.0, 커밋 701f227, 공개 전)
+
+한 일
+- 사용자 결정: 한글·PDF·Word·Excel 은 kordoc, PowerPoint·HTML·CSV 는 MarkItDown 으로 나눠 씀(MarkItDown 은 HWP 미지원·PDF 표 약함, kordoc 은 PPTX 미지원)
+- kordoc 4.26.3(MIT): 선택 부품(onnxruntime-node 294MB 등 OCR·AI)은 빼고 npm ci → node_modules 44MB(소스맵 지움). node.exe 26.12.1(105MB, 공식 zip 해시 고정)
+- 인터넷 차단: kordoc 은 OCR·수식·개인정보 모델을 HuggingFace 에서 받는 코드가 있음 → `node --permission`(--allow-net 없음, 쓰기 없음, 읽기는 kordoc 폴더+원본만) + `--ocr-mode off`. 테스트가 같은 옵션의 fetch 가 ERR_ACCESS_DENIED 인지 확인
+- node_modules 는 동기화 폴더 밖 %LOCALAPPDATA%\Du_Toolkit_build\kordoc(prepare_kordoc.ps1, build.ps1 이 부름)
+- MarkItDown: CSV 의 CP949 를 잘못 알아봐 깨짐 → read_text 로 먼저 풀어 utf-8 로 넘김. 가짜 pptx 를 글자 파일로 읽어 버려 zip 인지 먼저 확인
+- zip 130MB → 185MB. exe selftest '문서→Markdown'(CSV·PDF) 성공
+
+남은 문제
+- 실제 업무 HWP(5.x)·복잡한 표 PDF·DOCX 로 확인 안 함(이 노트북에 HWP 없음)
+- 시간 제한 10분 고정, 진행률은 파일 단위
+- kordoc 을 바꿀 때는 packaging/kordoc 의 버전·잠금 파일을 고치고 권한 옵션으로 다시 시험
+
 ## 2026-12-18 — 작업 묶음·폴더 넣기·움직이는 GIF·OCR 쪽 진행 → v2.6
 
 한 일
