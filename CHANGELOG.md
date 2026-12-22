@@ -1,5 +1,9 @@
 # 변경 기록
 
+## v2.7.1 — 2026-12-22
+
+- 보안: 문서 → Markdown 의 kordoc 실행에서 작업자 스레드 허락(--allow-worker)을 뺐습니다. Node.js 가 '인터넷 차단 같은 권한 제한을 무력화할 수 있다'고 경고하는 옵션입니다
+
 ## v2.7.0 — 2026-12-22
 
 - **문서 → Markdown**: 한글(HWP·HWPX)·PDF·Word·Excel·PowerPoint·HTML·CSV 를 AI(ChatGPT·Claude 등)가 읽기 좋은 Markdown(.md)으로 바꿉니다. 표는 표 모양 그대로 남깁니다. 한글 프로그램이 없어도 됩니다

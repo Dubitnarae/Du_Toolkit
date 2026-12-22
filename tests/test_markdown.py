@@ -10,7 +10,8 @@ import pymupdf
 import pytest
 
 from du_toolkit.core.common import CancelledError, ToolkitError
-from du_toolkit.core.markdown import kordoc_dir, to_markdown
+from du_toolkit.core.kordoc import kordoc_dir
+from du_toolkit.core.markdown import to_markdown
 
 needs_kordoc = pytest.mark.skipif(not (kordoc_dir() / "node.exe").is_file(), reason="kordoc 준비 안 됨(prepare_kordoc.ps1)")
 ROWS = [["로트", "D50", "판정"], ["M1-1218", "23.4", "합격"], ["M2-1219", "31.0", "불합격"]]
@@ -101,3 +102,13 @@ def test_csv_cp949(tmp_path: Path) -> None:
     src.write_bytes("로트,D50\nM1-1218,23.4\n".encode("cp949"))
     text = to_markdown(src).read_text(encoding="utf-8")
     assert "| 로트 | D50 |" in text and "| M1-1218 | 23.4 |" in text
+
+
+def test_permission_flags(tmp_path: Path) -> None:
+    """인터넷·작업자 스레드·다른 프로그램 실행을 허락하는 옵션이 없다."""
+    from du_toolkit.core.kordoc import kordoc_command
+
+    cmd = " ".join(kordoc_command(["x"], read=[tmp_path / "a.pdf"], write=[tmp_path]))
+    assert "--permission" in cmd
+    assert not any(f in cmd for f in ("--allow-net", "--allow-worker", "--allow-child-process", "--allow-addons"))
+    assert f"--allow-fs-write={tmp_path}\\*" in cmd
