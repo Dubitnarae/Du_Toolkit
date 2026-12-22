@@ -1,6 +1,23 @@
 # 개발 로그
 
-## 2026-12-22 — 문서 → Markdown (v2.7.0, 커밋 701f227, 공개 전)
+## 2026-12-22 — v2.7.1 · v2.8 · v2.9 (고도화 1~9, 10 한글 없이 HWP→PDF 는 뺌)
+
+한 일
+- v2.7.1: kordoc 실행에서 --allow-worker 뺌(Node 가 '권한 모델 무력화 가능' 경고). 실행은 core/kordoc.py 한 곳, 권한 옵션 테스트
+- v2.8: 글자 없는 PDF 쪽은 core/ocr 로 임시 사본에 OCR 후 kordoc(옵션), 쪽 범위(kordoc 은 '8-' 를 몰라 8-99999), 새 도구 '문서 여러 개 → Markdown 하나'(실패 파일 건너뜀), '결과 복사' 버튼(.md 결과일 때만 보임), 없는 그림 참조 줄(![image](image_001.png)) 삭제
+- v2.9: [한글] 탭 5개(core/hangul.py). to-hwpx·generate·redact 는 파일 하나 권한으로는 '문서 처리 중 오류' → kordoc.sandbox(원본을 복사한 빈 임시 폴더만 읽기·쓰기)에서 실행 후 결과를 옮김
+  - 비교는 compare --json → 신구대조표 .md(같은 모양 표는 바뀐 칸만), 표기 검사는 lint --json(findings·munche·slop·logic·budget 같은 모양) → 표 .md
+  - 가리기: 가릴 것이 없으면 kordoc 이 파일을 안 만듦 → 안내 오류. 법정 방식으로 일부만 가림(010-●●●●-5678). 인명·주소는 규칙만(모델·onnxruntime 안 넣음)
+  - 암호 걸린 HWP 는 '한글에서 암호를 푼 뒤' 안내(비밀번호 입력은 안 받음)
+- HWP 견본은 pyhwp 저장소 시험 파일로 로컬에서만 확인(커밋 안 함): sample-5017.hwp → HWPX 변환 후 글 454자 같음, 암호 HWP 안내 확인
+- 세 버전 모두 build·exe selftest(도구 38개, 한글 점검 포함)·RELEASE OK·이 PC 설치본 해시 대조·selftest 성공
+
+남은 문제
+- 실제 업무 HWP·복잡한 표 PDF 확인 대기, 화면(한글 탭·결과 복사 버튼·가리기 체크 상자 배치) 실제 확인 대기
+- 표 비교의 'N행'은 kordoc 이 머리행을 세는 방식에 따라 1 차이가 날 수 있음
+- 생성 서식 중 기관 전용(업무보고·서울방침·광진구)과 견본 HWPX(--template)·기관팩은 넣지 않음
+
+## 2026-12-22 — 문서 → Markdown (v2.7.0, 커밋 701f227)
 
 한 일
 - 사용자 결정: 한글·PDF·Word·Excel 은 kordoc, PowerPoint·HTML·CSV 는 MarkItDown 으로 나눠 씀(MarkItDown 은 HWP 미지원·PDF 표 약함, kordoc 은 PPTX 미지원)
